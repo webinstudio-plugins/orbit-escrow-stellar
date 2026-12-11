@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrbitEscrow — Autonomous Stellar Milestone Escrow &amp; Atomic Settlement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.bundle.js" defer></script>
+  </head>
+  <body>
+    <div class="orbit-bg" aria-hidden="true">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-orb"></span>
+        <div>
+          <span class="brand-name">OrbitEscrow</span>
+          <span class="brand-tag">Stellar Testnet · Full Orbit</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="soroban-pill" class="status-pill">
+          <span class="dot"></span>
+          <span id="soroban-pill-text">Connecting Soroban RPC...</span>
+        </span>
+        <a
+          class="ghost-btn"
+          href="https://github.com/webinstudio-plugins/orbit-escrow-stellar"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repo
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero card">
+        <div class="hero-copy">
+          <p class="eyebrow">AUTONOMOUS AI-AGENT &amp; FREELANCER SETTLEMENT ENGINE</p>
+          <h1>Hash-Locked Milestone Escrow on Stellar L1 + Soroban</h1>
+          <p class="subtitle">
+            Trustless milestone payouts with <strong>zero custodial middleman</strong>. Locks XLM in
+            time-bound <code>ClaimableBalance</code> predicates, anchors deliverable SHA-256 digests
+            on-chain via <code>ManageData</code> + <code>Memo.hash</code>, and streams live Soroban
+            Testnet telemetry.
+          </p>
+          <div class="hero-cta">
+            <button id="run-live-btn" class="primary-btn" type="button">
+              Run New Live Testnet Escrow (Friendbot → Lock → Verify SHA-256 → Claim)
+            </button>
+            <button id="refresh-proof-btn" class="secondary-btn" type="button">
+              Re-Verify Pre-Captured Proof on Horizon
+            </button>
+          </div>
+          <div id="live-status-banner" class="live-banner hidden" role="status"></div>
+        </div>
+        <div class="telemetry-panel">
+          <div class="telemetry-header">
+            <span>Live Soroban Testnet RPC</span>
+            <code id="rpc-endpoint">soroban-testnet.stellar.org</code>
+          </div>
+          <dl class="telemetry-grid">
+            <div>
+              <dt>Health</dt>
+              <dd id="tel-health">—</dd>
+            </div>
+            <div>
+              <dt>Latest Ledger</dt>
+              <dd id="tel-ledger">—</dd>
+            </div>
+            <div>
+              <dt>Protocol</dt>
+              <dd id="tel-protocol">—</dd>
+            </div>
+            <div>
+              <dt>Native XLM SAC</dt>
+              <dd><code id="tel-sac" class="mono-xs">CDLZFC...GCYSC</code></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>1. On-Chain Testnet Escrow Receipt</h2>
+            <span id="receipt-badge" class="badge badge-verified">Loading Proof...</span>
+          </div>
+          <p class="muted">
+            Every hash below is verified directly against <code>horizon-testnet.stellar.org</code>.
+            Run a brand-new cycle anytime using ephemeral in-memory Testnet keys ($0 cost).
+          </p>
+
+          <div class="kv-list" id="receipt-summary">
+            <div class="kv-row">
+              <span>Milestone ID</span>
+              <code id="r-milestone">—</code>
+            </div>
+            <div class="kv-row">
+              <span>Escrow Amount</span>
+              <strong id="r-amount">—</strong>
+            </div>
+            <div class="kv-row">
+              <span>Claimable Balance ID</span>
+              <code id="r-cbid" class="truncate">—</code>
+            </div>
+            <div class="kv-row">
+              <span>Deliverable SHA-256</span>
+              <code id="r-sha256" class="truncate">—</code>
+            </div>
+            <div class="kv-row">
+              <span>TX #1 (Lock + ManageData)</span>
+              <div class="tx-links">
+                <code id="r-tx1" class="truncate">—</code>
+                <a id="r-tx1-link" href="#" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>
+                <span id="r-tx1-status" class="mini-status">—</span>
+              </div>
+            </div>
+            <div class="kv-row">
+              <span>TX #2 (Claim + Receipt)</span>
+              <div class="tx-links">
+                <code id="r-tx2" class="truncate">—</code>
+                <a id="r-tx2-link" href="#" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>
+                <span id="r-tx2-status" class="mini-status">—</span>
+              </div>
+            </div>
+            <div class="kv-row">
+              <span>Client Public Key</span>
+              <div class="tx-links">
+                <code id="r-client" class="truncate">—</code>
+                <a id="r-client-link" href="#" target="_blank" rel="noopener noreferrer">Account ↗</a>
+              </div>
+            </div>
+            <div class="kv-row">
+              <span>Agent Public Key (Final XLM)</span>
+              <div class="tx-links">
+                <code id="r-agent" class="truncate">—</code>
+                <span id="r-agent-bal" class="mini-status">—</span>
+                <a id="r-agent-link" href="#" target="_blank" rel="noopener noreferrer">Account ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button id="export-json-btn" class="secondary-btn" type="button">
+              Download Audit Receipt (.json)
+            </button>
+            <button id="copy-json-btn" class="ghost-btn" type="button">Copy JSON</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>2. Escrow Config &amp; Execution Timeline</h2>
+            <span class="badge">Zero Extension Required</span>
+          </div>
+
+          <form id="escrow-form" class="form-grid">
+            <label>
+              Milestone ID
+              <input id="input-milestone" type="text" value="MS-02-LIVE-JUDGE-DEMO" maxlength="40" required />
+            </label>
+            <label>
+              Escrow Amount (XLM)
+              <input id="input-amount" type="number" min="1" max="5000" step="1" value="50" required />
+            </label>
+            <label>
+              Deadline Window (Seconds)
+              <input id="input-window" type="number" min="60" max="604800" step="60" value="86400" required />
+            </label>
+          </form>
+
+          <ol class="timeline" id="execution-timeline">
+            <li data-step="keygen">
+              <strong>Ephemeral Testnet Keypairs</strong>
+              <span>Client &amp; Agent keys generated in-memory (secrets never stored)</span>
+            </li>
+            <li data-step="friendbot">
+              <strong>Friendbot Provisioning</strong>
+              <span>10,000 Testnet XLM funded per wallet via friendbot.stellar.org</span>
+            </li>
+            <li data-step="lock">
+              <strong>TX #1 · Lock &amp; Hash Commitment</strong>
+              <span>Memo.hash + ManageData + time-bound ClaimableBalance</span>
+            </li>
+            <li data-step="verify">
+              <strong>Cryptographic SHA-256 Gate</strong>
+              <span>Deliverable payload digest matched against on-chain commitment</span>
+            </li>
+            <li data-step="claim">
+              <strong>TX #2 · Atomic Settlement &amp; Receipt</strong>
+              <span>claimClaimableBalance + ManageData settlement proof</span>
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>3. Deliverable SHA-256 Verifier</h2>
+            <span id="verifier-badge" class="badge badge-verified">MATCH</span>
+          </div>
+          <p class="muted">
+            Edit the deliverable JSON below to test tamper detection in real time against the
+            on-chain committed SHA-256 digest.
+          </p>
+          <label class="full-label">
+            Deliverable Payload
+            <textarea id="deliverable-input" rows="7" spellcheck="false"></textarea>
+          </label>
+          <div class="kv-list compact">
+            <div class="kv-row">
+              <span>Computed SHA-256</span>
+              <code id="v-actual" class="truncate">—</code>
+            </div>
+            <div class="kv-row">
+              <span>Expected On-Chain SHA-256</span>
+              <code id="v-expected" class="truncate">—</code>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>4. Predicate &amp; ClaimableBalance Inspector</h2>
+            <span class="badge">Native Stellar L1</span>
+          </div>
+          <p class="muted">
+            Dual-predicate enforcement ensures only the Agent can claim before the deadline, while
+            the Client automatically regains sole clawback rights after expiration.
+          </p>
+          <div class="predicate-box">
+            <div class="pred-card">
+              <span class="pred-role">Agent Release Predicate</span>
+              <code id="pred-agent">before_absolute_time(—)</code>
+              <small id="pred-deadline-iso">Deadline UTC: —</small>
+            </div>
+            <div class="pred-card">
+              <span class="pred-role">Client Auto-Clawback Predicate</span>
+              <code id="pred-client">not(before_absolute_time(—))</code>
+              <small>Active automatically if Agent misses deadline</small>
+            </div>
+          </div>
+          <div class="horizon-raw">
+            <div class="raw-head">
+              <span>Live Horizon Claimable Balance / TX State</span>
+              <code id="cb-state-label">checking...</code>
+            </div>
+            <pre id="horizon-json-preview">Loading live Horizon verification...</pre>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>OrbitEscrow · MIT Open Source · Built for Stellar Hacks: Full Orbit</span>
+      <span>100% Real Stellar Testnet · $0 Custodial Fees</span>
+    </footer>
+  </body>
+</html>

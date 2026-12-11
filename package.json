@@ -1,0 +1,28 @@
+{
+  "name": "orbit-escrow-stellar",
+  "version": "1.0.0",
+  "description": "OrbitEscrow: Autonomous AI-Agent & Freelancer Hash-Locked Milestone Escrow + Atomic Settlement Engine on Stellar Testnet",
+  "type": "module",
+  "main": "src/escrow-core.mjs",
+  "scripts": {
+    "proof": "node scripts/run-testnet-proof.mjs",
+    "build": "esbuild docs/app-src.js --bundle --format=iife --platform=browser --minify --outfile=docs/app.bundle.js",
+    "test": "node --test tests/escrow.test.mjs"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "escrow",
+    "claimable-balance",
+    "ai-agents",
+    "micropayments",
+    "testnet"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.6.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
