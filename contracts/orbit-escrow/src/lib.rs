@@ -97,7 +97,10 @@ fn open(env: &Env, id: u64) -> Result<Escrow, OrbitError> {
 }
 
 fn stats(env: &Env) -> Stats {
-    env.storage().instance().get(&Key::Stats).unwrap_or_default()
+    env.storage()
+        .instance()
+        .get(&Key::Stats)
+        .unwrap_or_default()
 }
 
 // Only the stored beneficiary can be paid. A failed SAC transfer rolls the
@@ -109,7 +112,9 @@ fn settle(env: &Env, mut escrow: Escrow, status: Status) -> Result<(), OrbitErro
         Status::Reclaimed => (&escrow.client, &mut totals.total_reclaimed_stroops),
         Status::Open => unreachable!(),
     };
-    *counter = counter.checked_add(escrow.amount).ok_or(OrbitError::Overflow)?;
+    *counter = counter
+        .checked_add(escrow.amount)
+        .ok_or(OrbitError::Overflow)?;
     totals.total_locked_stroops = totals
         .total_locked_stroops
         .checked_sub(escrow.amount)
@@ -169,7 +174,10 @@ impl OrbitEscrow {
         }
 
         let mut totals = stats(&env);
-        let id = totals.total_created.checked_add(1).ok_or(OrbitError::Overflow)?;
+        let id = totals
+            .total_created
+            .checked_add(1)
+            .ok_or(OrbitError::Overflow)?;
         totals.total_created = id;
         totals.total_locked_stroops = totals
             .total_locked_stroops
@@ -193,7 +201,14 @@ impl OrbitEscrow {
         save(&env, &escrow, &totals);
         env.events().publish(
             (symbol_short!("orbit"), symbol_short!("created")),
-            (id, escrow.client, escrow.agent, amount, escrow.deliverable_hash, deadline),
+            (
+                id,
+                escrow.client,
+                escrow.agent,
+                amount,
+                escrow.deliverable_hash,
+                deadline,
+            ),
         );
         Ok(id)
     }
@@ -215,12 +230,15 @@ impl OrbitEscrow {
             return Err(OrbitError::HashMismatch);
         }
 
-        let data = (escrow_id, escrow.agent.clone(), escrow.amount, computed.clone());
-        settle(&env, escrow, Status::Released)?;
-        env.events().publish(
-            (symbol_short!("orbit"), symbol_short!("released")),
-            data,
+        let data = (
+            escrow_id,
+            escrow.agent.clone(),
+            escrow.amount,
+            computed.clone(),
         );
+        settle(&env, escrow, Status::Released)?;
+        env.events()
+            .publish((symbol_short!("orbit"), symbol_short!("released")), data);
         Ok(computed)
     }
 
@@ -233,10 +251,8 @@ impl OrbitEscrow {
         let amount = escrow.amount;
         let data = (escrow_id, escrow.client.clone(), amount);
         settle(&env, escrow, Status::Reclaimed)?;
-        env.events().publish(
-            (symbol_short!("orbit"), symbol_short!("reclaimed")),
-            data,
-        );
+        env.events()
+            .publish((symbol_short!("orbit"), symbol_short!("reclaimed")), data);
         Ok(amount)
     }
 
