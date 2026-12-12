@@ -143,7 +143,7 @@ test('Rust sources use SDK 22, typed storage and host SHA-256 before release', a
   for (const part of ['client.require_auth()', 'agent.require_auth()', '.extend_ttl(', '.persistent()',
     'token::Client::new', 'HashMismatch = 8']) assert.ok(rust.includes(part));
   const suite = await text('contracts/orbit-escrow/src/test.rs');
-  assert.ok(suite.match(/#\[test\]/g).length >= 18);
+  assert.ok(suite.match(/#\[test\]/g).length >= 20);
 });
 
 test('compiled WASM is valid, below 64 KiB and exports the full contract ABI', () => {

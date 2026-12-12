@@ -385,3 +385,49 @@ fn signatures_are_required_even_with_a_valid_preimage_or_after_expiry() {
     assert_eq!(c.get_escrow(&id).status, Status::Open);
     assert_eq!(f.balances(), (INITIAL - FIFTY, FIFTY, 0));
 }
+
+#[test]
+fn failed_outbound_transfers_roll_back_record_and_accounting() {
+    let f = Fixture::new();
+    let id = f.create(FIFTY);
+    let c = f.contract();
+    let before = c.get_escrow(&id);
+    let totals = c.get_stats();
+
+    // Fault injection in the test host only. Force the SAC to reject the
+    // outgoing transfer after the contract has staged its settlement writes.
+    f.env.as_contract(&f.id, || {
+        let sac = token::Client::new(&f.env, &f.token);
+        sac.transfer(&f.id, &f.client, &FIFTY);
+    });
+    assert_eq!(f.balances(), (INITIAL, 0, 0));
+    assert!(c.try_verify_and_release(&id, &f.payload).is_err());
+    assert_eq!(c.get_escrow(&id), before);
+    assert_eq!(c.get_stats(), totals);
+
+    f.env.ledger().set_timestamp(END + 1);
+    assert!(c.try_reclaim_expired(&id).is_err());
+    assert_eq!(c.get_escrow(&id), before);
+    assert_eq!(c.get_stats(), totals);
+    assert_eq!(f.balances(), (INITIAL, 0, 0));
+}
+
+#[test]
+fn exhausted_id_counter_never_wraps_or_takes_a_deposit() {
+    let f = Fixture::new();
+    let totals = Stats {
+        total_created: u64::MAX,
+        ..Stats::default()
+    };
+    f.env.as_contract(&f.id, || {
+        f.env.storage().instance().set(&Key::Stats, &totals);
+    });
+    let c = f.contract();
+    assert_eq!(
+        c.try_create_escrow(&f.client, &f.agent, &f.token, &FIFTY, &f.digest, &END, &f.title),
+        Err(Ok(OrbitError::Overflow))
+    );
+    assert_eq!(c.get_stats(), totals);
+    assert_eq!(c.try_get_escrow(&0), Err(Ok(OrbitError::NotFound)));
+    assert_eq!(f.balances(), (INITIAL, 0, 0));
+}

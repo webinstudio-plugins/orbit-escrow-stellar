@@ -93,7 +93,11 @@ npm run test:browser
 npm start
 ```
 
-Open [the local workspace](http://127.0.0.1:4173/). The default verification commands are read-only on Testnet. `npm run verify` independently checks deployed bytecode, re-derives the contract ID, verifies signatures and hashes, compares Horizon envelopes and results with Stellar Expert, decodes contract events, and reads both escrows and live totals. `npm test` runs 43 checks including 13 live checks. Use `npm run test:offline` for the 30 local checks. `npm run test:pages` runs the browser suite against GitHub Pages.
+Open [the local workspace](http://127.0.0.1:4173/). The default verification commands are read-only on Testnet.
+
+- `npm run verify` checks deployed bytecode, re-derives the contract ID and verifies the signatures. It compares the envelopes and results from Horizon and Stellar Expert, decodes the events, and reconstructs the account, vault and escrow changes from historical ledger entries.
+- `npm test` runs 43 checks including 13 live checks. Use `npm run test:offline` for the 30 local checks.
+- `npm run test:pages` runs the browser suite against GitHub Pages.
 
 To exercise **new Testnet transactions** with ephemeral keys, use these commands individually.
 
@@ -108,7 +112,7 @@ The wallet fixture uses the Freighter API shape with an in-memory Testnet signer
 
 ## Rebuild the contract
 
-[GitHub Actions](./.github/workflows/soroban-ci.yml) runs the [18 Rust tests](./contracts/orbit-escrow/src/test.rs), checks the release size, uploads `orbit_escrow.wasm` and compares it byte for byte with the published file. The application job rebuilds the bundle and runs the Node suite. For a Rust-equipped machine, use the committed lockfile.
+[GitHub Actions](./.github/workflows/soroban-ci.yml) runs the [20 Rust tests](./contracts/orbit-escrow/src/test.rs), checks the release size, uploads `orbit_escrow.wasm` and compares it byte for byte with the published file. The application job rebuilds the bundle and runs the Node suite. For a Rust-equipped machine, use the committed lockfile.
 
 ```sh
 cd contracts/orbit-escrow
