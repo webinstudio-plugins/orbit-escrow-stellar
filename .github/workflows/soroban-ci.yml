@@ -32,12 +32,6 @@ jobs:
           rustc --version
       - name: Check Rust formatting
         run: cargo fmt --check
-      - name: Resolve SDK 22 test host against its rand_core generation
-        run: cargo update -p ed25519-dalek@3.0.0 --precise 2.2.0
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: rust-lock
-          path: contracts/orbit-escrow/Cargo.lock
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -62,3 +56,5 @@ jobs:
           name: orbit_escrow.wasm
           path: contracts/orbit-escrow/target/wasm32v1-none/release/orbit_escrow.wasm
           if-no-files-found: error
+      - name: Check published bytecode against the Rust build
+        run: cmp target/wasm32v1-none/release/orbit_escrow.wasm ../../docs/orbit_escrow.wasm
