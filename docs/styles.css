@@ -156,7 +156,9 @@ details[open] .chevron { transform: rotate(180deg); }
 .run-message { background: #121f31; padding: 11px 14px; border: 1px solid #263850; border-radius: 8px; }
 [data-state="error"]:is(p, .run-message) { color: var(--danger); }
 [data-state="ok"]:is(p, .run-message) { color: var(--green); }
-#steps { margin-top: 22px; padding-top: 16px; list-style: none; border-top: 1px solid var(--line); }
+#steps { margin-top: 22px; padding-top: 16px; scroll-margin-bottom: 90px; list-style: none; border-top: 1px solid var(--line); }
+.run-message a { display: inline-flex; align-items: center; gap: 4px; color: var(--mint); }
+.run-message a .icon { width: 14px; }
 #steps li { display: flex; gap: 11px; align-items: center; font-size: 13px; position: relative; padding: 7px 0; color: #d4dfef; }
 #steps li + li::before { content: ''; position: absolute; width: 1px; height: 15px; top: -7px; left: 11px; background: #314056; }
 .step-no { display: grid; flex: none; place-items: center; width: 23px; height: 23px; border-radius: 50%; color: var(--muted); border: 1px solid #344154; background: #131c29; font: 11px var(--mono); }
@@ -210,8 +212,8 @@ dd > a { color: #b6d5ff; }
 dd a .icon, td a .icon, .step-note a .icon { width: 14px; height: 14px; }
 dd .icon-button { width: 24px; height: 26px; }
 dd .icon-button .icon { width: 14px; }
-.inspector-actions { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 13px; font-size: 12px; }
-.inspector-actions button { color: var(--muted); font-size: 12px; }
+.inspector-actions { flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 13px; font-size: 12px; }
+.inspector-actions .link-button { color: var(--muted); font-size: 12px; }
 .verify { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 11px; }
 .verify summary { color: var(--mint); }
 .verify summary > .icon:first-child { color: var(--mint); }
@@ -395,6 +397,7 @@ footer a { gap: 9px; }
   .foot-links { gap: 13px; }
 }
 @media (max-width: 370px) {
+  .inspector-actions .button-row { width: 100%; justify-content: space-between; }
   #wallet { font-size: 12px; padding-inline: 9px; }
   #wallet .icon, .suffix .icon { display: none; }
   h1 { font-size: 29px; }

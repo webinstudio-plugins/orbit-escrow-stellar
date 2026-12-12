@@ -7,9 +7,9 @@ import {
   querySorobanTelemetry, stroopsToXlm, xlmToStroops,
 } from '../src/escrow-core.mjs';
 import {
-  EXPERT, addressVal, createEscrow, horizonTx, makeFundedSigner, network, previewHash,
+  EXPERT, addressVal, afterDeadline, createEscrow, horizonTx, makeFundedSigner, network, previewHash,
   readBalance, readEscrow, readStats, reclaimEscrow, releaseEscrow, requireTestnet,
-  retryRead, safeMessage, sleep, submit, tamperTest, verifyDeployment,
+  retryRead, safeMessage, submit, tamperTest, verifyDeployment,
 } from '../src/soroban.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -17,16 +17,6 @@ const localOnly = process.argv.includes('--local');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = (action, tx) => console.log(action, tx.hash, 'ledger', tx.ledger);
 const latest = () => retryRead(() => network.getLatestLedger());
-
-async function afterDeadline(deadline) {
-  const cutoff = Date.now() + 90000;
-  while (Date.now() < cutoff) {
-    const { sequence, closeTime } = await latest();
-    if (Number(closeTime) > deadline) return { sequence, closeTime };
-    await sleep(1800);
-  }
-  throw new Error('No ledger closed after the refund deadline.');
-}
 
 async function horizonBalance(address) {
   return retryRead(async () => {

@@ -263,6 +263,14 @@ async function inspect(id) {
     detail('Deadline', utc(e.deadline));
     if (e.status !== 'Open') detail(e.status, utc(e.settled_at));
     $('read-ledger').textContent = 'Read at ledger ' + integer(response.ledger);
+    // Share only a numeric ID. Each visit reads the on-chain state from scratch.
+    $('permalink').href = '?escrow=' + e.id + '#inspector';
+    $('permalink').setAttribute('aria-label', 'Permalink to escrow #' + e.id + ' (opens in a new tab)');
+    const current = new URL(window.location.href);
+    if (current.searchParams.has('escrow') && current.searchParams.get('escrow') !== e.id) {
+      current.searchParams.set('escrow', e.id);
+      history.replaceState(null, '', current);
+    }
     $('preview-input').value = knownPayload(e.id);
     $('verify').open = false;
     $('compare').disabled = false;
@@ -282,24 +290,44 @@ async function inspect(id) {
     show('lookup-message', missing ? `Escrow #${id} doesn’t exist. Try #1, #2 or Latest.` : safeMessage(error), 'error');
   }
 }
+function pendingSandbox(e) {
+  const record = session?.receipt;
+  return record?.mode === 'Sandbox' && !record.generatedAt && record.escrowId === e.id &&
+    record.accounts?.client === e.client && !record.transactions.release;
+}
+
 function renderReclaim() {
   const e = inspected?.value;
-  $('reclaim').hidden = !wallet || !e || wallet.address !== e.client || e.status !== 'Open' || latestTime <= Number(e.deadline);
-  $('reclaim').disabled = running || connecting;
+  $('reclaim').hidden = !e || e.status !== 'Open' || latestTime <= Number(e.deadline) ||
+    (wallet?.address !== e.client && !pendingSandbox(e));
+  $('reclaim').disabled = running || connecting || !!session?.pendingHash;
 }
 
 async function refund() {
-  if (!wallet || !inspected || running || connecting) return;
+  if (!inspected || running || connecting || session?.pendingHash) return;
   const { id, client } = inspected.value;
-  if (wallet.address !== client) return;
+  const sandbox = pendingSandbox(inspected.value);
+  if (!sandbox && wallet?.address !== client) return;
   running = true;
   updateWallet();
-  show('reclaim-result', 'Review the refund in Freighter.');
+  show('reclaim-result', sandbox ? 'Recovering the sandbox deposit…' : 'Review the refund in Freighter.');
   try {
     await requireTestnet();
     await verifyDeployment(contractId, source, proof.wasmHash);
+    if (sandbox) {
+      await session.recoverExpired();
+      return;
+    }
     const result = await reclaimEscrow(contractId, wallet, id);
     await Promise.all([inspect(id), refresh()]);
+    if (session?.receipt.escrowId === id) {
+      const record = session.receipt;
+      record.outcome = 'refund';
+      record.transactions.reclaim = result;
+      record.escrow = inspected;
+      record.generatedAt = new Date().toISOString();
+      show('run-message', `Escrow #${id} reclaimed by the connected client.`, 'ok');
+    }
     show('reclaim-result', `Reclaimed ${xlm(result.returnValue)} XLM before fees. `, 'ok');
     $('reclaim-result').append(external(result.explorerUrl, short(result.hash), result.hash));
   } catch (error) {
@@ -338,8 +366,12 @@ function clearPreview() {
   show('comparison', '');
 }
 
+function unfinished() {
+  return !!(session?.pendingHash || (session?.receipt.transactions.create && !session.receipt.generatedAt));
+}
+
 function updateWallet() {
-  const resuming = !!session?.receipt.transactions.create && !session?.receipt.generatedAt;
+  const resuming = unfinished();
   const disabled = running || connecting || resuming;
   $('wallet-name').textContent = connecting ? 'Connecting…' : wallet ? short(wallet.address, 5) : 'Connect wallet';
   $('wallet').title = wallet ? 'Disconnect Freighter and use sandbox' : 'Connect Freighter on Testnet';
@@ -347,12 +379,18 @@ function updateWallet() {
   $('freighter-mode').setAttribute('aria-pressed', String(!!wallet));
   for (const id of ['wallet', 'sandbox', 'freighter-mode']) $(id).disabled = disabled;
   $('fields').disabled = disabled;
+  $('refund-option').disabled = !!wallet;
+  if (wallet && $('window').value === '12') $('window').value = '3600';
+  const demo = !wallet && $('window').value === '12';
   $('run').disabled = running || connecting;
-  $('run-label').textContent = running ? 'Working on Testnet…' : resuming ? 'Resume escrow #' + session.receipt.escrowId :
-    wallet ? 'Review escrow in Freighter' : 'Run sandbox escrow';
+  $('run-label').textContent = running ? 'Working on Testnet…' : session?.pendingHash ? 'Check submitted transaction' :
+    resuming ? 'Resume escrow #' + session.receipt.escrowId :
+    wallet ? 'Review escrow in Freighter' : demo ? 'Run 12-second refund' : 'Run sandbox escrow';
   $('mode-description').textContent = wallet
     ? 'Your Testnet wallet locks XLM and pays the lock fee. A temporary agent receives the payout. Use test funds only.'
-    : 'Friendbot funds two temporary wallets.';
+    : demo ? 'Keep this tab open. The sandbox client signs a refund once ledger time passes the deadline.'
+      : 'Friendbot funds two temporary wallets.';
+  if (!session) resetSteps(demo);
   renderReclaim();
 }
 
@@ -431,14 +469,36 @@ async function probe() {
   }
 }
 
-const steps = ['fund', 'create', 'tamper', 'release'];
 const stepNodes = [...document.querySelectorAll('#steps li')];
-const idleNotes = stepNodes.map(li => li.lastElementChild.textContent);
+const stepLabels = stepNodes.map(li => li.children[1].textContent);
+const stepNotes = stepNodes.map(li => li.lastElementChild.textContent);
 let activeStep = 0;
-function progress(stage, message, info) {
+function formatSteps(refund) {
+  const steps = refund ? ['fund', 'create', 'wait', 'reclaim'] : ['fund', 'create', 'tamper', 'release'];
+  const labels = refund ? ['Fund wallets', 'Lock XLM', 'Wait for expiry', 'Refund client'] : stepLabels;
+  const notes = refund ? ['Friendbot', 'Create escrow', 'Ledger time', 'Client signature'] : stepNotes;
+  stepNodes.forEach((li, i) => {
+    li.dataset.step = steps[i];
+    li.children[1].textContent = labels[i];
+  });
+  return { steps, notes };
+}
+
+function resetSteps(refund) {
+  const { notes } = formatSteps(refund);
+  stepNodes.forEach((li, i) => {
+    li.dataset.state = '';
+    li.firstElementChild.textContent = String(i + 1);
+    li.lastElementChild.textContent = notes[i];
+  });
+}
+
+function progress(stage, message) {
+  const receipt = session.receipt;
+  const refund = receipt.outcome === 'refund';
+  const { steps, notes } = formatSteps(refund);
   const index = steps.indexOf(stage);
   activeStep = index < 0 ? steps.length : index;
-  const receipt = session.receipt;
   stepNodes.forEach((li, i) => {
     const note = li.lastElementChild;
     const done = i < activeStep;
@@ -447,12 +507,12 @@ function progress(stage, message, info) {
     const tx = receipt.transactions[steps[i]];
     if (done && tx) {
       note.replaceChildren(external(tx.explorerUrl, 'Ledger ' + integer(tx.ledger), tx.hash));
-    } else if (done && i === 2) note.textContent = 'HashMismatch · blocked';
+    } else if (done && i === 2) note.textContent = refund ? 'Deadline passed' : 'HashMismatch · blocked';
     else if (done && i === 0) note.textContent = 'Ready';
-    else note.textContent = i === activeStep ? 'In progress' : idleNotes[i];
+    else note.textContent = i === activeStep ? 'In progress' : notes[i];
   });
   show('run-message', message, stage === 'done' ? 'ok' : '');
-  if (stage === 'tamper' || stage === 'done') {
+  if (stage === 'done' || (receipt.escrowId && !sessionRecords.has(receipt.escrowId))) {
     const id = receipt.escrowId;
     sessionRecords.set(id, receipt);
     $('session-links').hidden = false;
@@ -465,7 +525,7 @@ function progress(stage, message, info) {
 async function run(event) {
   event.preventDefault();
   if (running || connecting) return;
-  const resume = session?.receipt.transactions.create && !session.receipt.generatedAt;
+  const resume = unfinished();
   try {
     if (!resume) {
       session = createRun(proof, {
@@ -476,15 +536,23 @@ async function run(event) {
     }
     running = true;
     updateWallet();
-    await session.run();
+    const pending = session.run();
+    $('steps').scrollIntoView({ block: 'nearest' });
+    await pending;
   } catch (error) {
-    if (running && activeStep < steps.length) {
+    if (running && activeStep < stepNodes.length) {
       stepNodes[activeStep].dataset.state = 'error';
       stepNodes[activeStep].lastElementChild.textContent = 'Stopped';
     }
     const id = session?.receipt.escrowId;
     const open = id && !session.receipt.generatedAt;
-    show('run-message', safeMessage(error) + (open ? ` Escrow #${id} is recorded. Inspect it before retrying.` : ''), 'error');
+    if (session?.pendingHash) {
+      const hash = session.pendingHash;
+      show('run-message', 'Confirmation interrupted. Check the original transaction without signing it again. ', 'error');
+      $('run-message').append(external(`${EXPERT}/tx/${hash}`, short(hash), hash));
+    } else {
+      show('run-message', safeMessage(error) + (open ? ` Escrow #${id} is recorded. Inspect it before retrying.` : ''), 'error');
+    }
     if (open) {
       $('session-links').hidden = false;
       inspect(id);
@@ -509,6 +577,15 @@ $('payload').value = proof.milestone.deliverable;
 $('payload').addEventListener('input', updateDigest);
 $('probe').addEventListener('click', probe);
 $('run-form').addEventListener('submit', run);
+$('window').addEventListener('change', () => {
+  if (session?.receipt.generatedAt) {
+    session = null;
+    $('session-links').hidden = true;
+    show('run-message', '');
+  }
+  updateWallet();
+  if (session && !session.receipt.escrowId) resetSteps($('window').value === '12');
+});
 $('wallet').addEventListener('click', () => chooseWallet(!wallet));
 $('sandbox').addEventListener('click', () => chooseWallet(false));
 $('freighter-mode').addEventListener('click', () => chooseWallet(true));
@@ -551,7 +628,7 @@ $('reclaim').addEventListener('click', refund);
 $('recheck').addEventListener('click', verifyOnHorizon);
 $('refresh').addEventListener('click', refresh);
 window.addEventListener('beforeunload', event => {
-  if (running || (session?.receipt.transactions.create && !session.receipt.generatedAt)) {
+  if (running || unfinished()) {
     event.preventDefault();
     event.returnValue = true;
   }
@@ -562,6 +639,7 @@ renderProof();
 updateDigest();
 updateWallet();
 refresh();
-inspect('1');
+const requested = new URLSearchParams(location.search).get('escrow') ?? '1';
+inspect(/^[1-9]\d{0,19}$/.test(requested) ? requested : '');
 verifyOnHorizon();
 setInterval(() => { if (!document.hidden) refresh(); }, 20000);

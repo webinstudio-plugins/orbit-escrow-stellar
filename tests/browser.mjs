@@ -85,6 +85,19 @@ async function verify(page) {
   await page.locator('[data-id="2"]').click();
   await displayed('#escrow-status', 'Reclaimed');
   assert.equal(await text('escrow-amount'), '15');
+  assert.equal(await byId('permalink').getAttribute('href'), '?escrow=2#inspector');
+  const [shared] = await Promise.all([page.waitForEvent('popup'), click('permalink')]);
+  shared.on('pageerror', error => errors.push(safeMessage(error)));
+  shared.on('console', message => {
+    if (message.type() === 'error') errors.push(safeMessage({ message: message.text() }));
+  });
+  await shared.locator('#escrow-status.reclaimed').waitFor({ state: 'visible' });
+  assert.equal(await shared.locator('#escrow-id').textContent(), 'ESCROW #2');
+  assert.equal(await shared.locator('#escrow-amount').textContent(), '15');
+  await shared.locator('[data-id="1"]').click();
+  await shared.locator('#escrow-status.released').waitFor({ state: 'visible' });
+  assert.equal(new URL(shared.url()).search, '?escrow=1');
+  await shared.close();
   await byId('lookup-id').fill('999999999999');
   await click('inspect');
   await displayed('#lookup-message', 'doesn’t exist');
@@ -116,6 +129,13 @@ async function verify(page) {
   assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
   console.log('Wallet fallback, records, missing ID, exact and modified hash, export and amount validation passed.');
 
+  await byId('window').selectOption('12');
+  assert.equal(await text('run-label'), 'Run 12-second refund');
+  assert.equal(await page.locator('[data-step="reclaim"] span:nth-child(2)').textContent(), 'Refund client');
+  await byId('window').selectOption('3600');
+  assert.equal(await text('run-label'), 'Run sandbox escrow');
+  assert.equal(await page.locator('[data-step="tamper"] span:nth-child(2)').textContent(), 'Test tampering');
+
   if (sandbox) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await byId('amount').fill('50');
@@ -126,6 +146,7 @@ async function verify(page) {
     console.log('Sandbox', safeMessage({ message: await text('run-message') }));
     assert.equal(await byId('run-message').getAttribute('data-state'), 'ok');
     const receipt = await capture(page, 'save-run');
+    assert.equal(receipt.outcome, 'release');
     assert.equal(receipt.tamper.error, 'OrbitError::HashMismatch');
     assert.equal(receipt.tamper.after.value.status, 'Open');
     assert.equal(receipt.escrow.value.status, 'Released');
@@ -143,6 +164,41 @@ async function verify(page) {
     assert.ok(sent.filter(method => method === 'sendTransaction').length >= 2);
     assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
   }
+  if (process.argv.includes('--refund')) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await byId('window').selectOption('12');
+    await byId('amount').fill('15');
+    assert.equal(await text('run-label'), 'Run 12-second refund');
+    await click('run');
+    await page.waitForFunction(() => ['ok', 'error'].includes(document.querySelector('#run-message').dataset.state),
+      undefined, { timeout: 240000 });
+    console.log('Sandbox refund', safeMessage({ message: await text('run-message') }));
+    assert.equal(await byId('run-message').getAttribute('data-state'), 'ok');
+    const receipt = await capture(page, 'save-run', 'refund-run');
+    const { transactions, escrow, milestone, accounts } = receipt;
+    assert.equal(receipt.outcome, 'refund');
+    assert.equal(receipt.contractId, proof.contractId);
+    assert.equal(receipt.clientNetXlm, '15.0000000');
+    assert.equal(escrow.value.status, 'Reclaimed');
+    assert.equal(escrow.value.amount, '150000000');
+    assert.equal(milestone.deadline - Number(receipt.baseLedger.closeTime), 12);
+    assert.ok(Number(receipt.eligible.closeTime) > milestone.deadline);
+    assert.ok(Number(escrow.value.settled_at) > milestone.deadline);
+    assert.equal(transactions.reclaim.sourceAccount, accounts.client);
+    assert.equal(transactions.reclaim.feeAccount, accounts.agent);
+    assert.equal(transactions.reclaim.feeBump, true);
+    assert.equal(transactions.reclaim.returnValue, '150000000');
+    assert.equal(transactions.release, undefined);
+    for (const tx of Object.values(transactions)) {
+      assert.equal((await horizonTx(tx.hash)).ledger, tx.ledger);
+      console.log('Refund tx', tx.hash, tx.ledger);
+    }
+    await displayed('#escrow-id', 'ESCROW #' + receipt.escrowId);
+    await displayed('#escrow-status', 'Reclaimed');
+    assert.equal(await page.locator('#steps [data-state=ok]').count(), 4);
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    await page.screenshot({ path: out + '/refunded.png', fullPage: true });
+  }
   if (process.argv.includes('--wallet-fixture')) await runWalletFixture(page, proof, capture);
   assert.deepEqual(errors, [], 'Console or page errors: ' + JSON.stringify(errors));
   if (violations.length) console.log('Accessibility findings', JSON.stringify(violations.slice(0, 6)));
@@ -150,10 +206,10 @@ async function verify(page) {
   console.log('Zero console errors and zero automated accessibility violations.');
 }
 
-async function capture(page, id) {
+async function capture(page, id, name = id) {
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()]);
-  await download.saveAs(out + '/' + id + '.json');
-  const data = await readFile(out + '/' + id + '.json', 'utf8');
+  await download.saveAs(out + '/' + name + '.json');
+  const data = await readFile(out + '/' + name + '.json', 'utf8');
   assert.ok(!/S[A-Z2-7]{55}/.test(data));
   return JSON.parse(data);
 }

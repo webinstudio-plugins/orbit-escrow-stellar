@@ -14,12 +14,13 @@ import {
   querySorobanTelemetry, sha256Hex, stroopsToXlm, verifyDeliverable, xlmToStroops,
 } from '../src/escrow-core.mjs';
 import {
-  ContractError, EXPERT, bytesVal, createOperation, decodeEvent, fromVal, idVal, previewHash,
-  readBalance, readEscrow, readStats, requireEvent, requireTestnet, safeMessage, verifyDeployment, view,
+  ContractError, EXPERT, afterDeadline, bytesVal, createOperation, decodeEvent, fromVal, idVal, network,
+  previewHash, readBalance, readEscrow, readStats, requireEvent, requireTestnet, safeMessage, submit,
+  verifyDeployment, view,
 } from '../src/soroban.mjs';
 import { verifyTx } from '../scripts/verify-testnet.mjs';
 import { connectFreighter } from '../src/freighter.mjs';
-import { validateInputs, validatePublicText } from '../src/run-session.mjs';
+import { createRun, validateInputs, validatePublicText } from '../src/run-session.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path, encoding) => readFile(new URL(path, root), encoding);
@@ -109,6 +110,10 @@ test('the public demo rejects private keys and bounds UTF-8 payloads, deadlines 
     { amount: '5000.0000001' }, { seconds: 0 }, { title: 'a'.repeat(121) },
   ]) assert.throws(() => validateInputs({ ...base, ...override }));
   assert.equal(validateInputs(base).amountXlm, '50.0000000');
+  const short = { ...base, seconds: 12 };
+  assert.equal(createRun(proof, short, null, () => {}).receipt.outcome, 'refund');
+  assert.throws(() => createRun(proof, short, { address: accounts.client }, () => {}), /sandbox wallets only/);
+  assert.equal(createRun(proof, base, null, () => {}).receipt.outcome, 'release');
 });
 
 test('the Soroban create operation serializes the exact seven Rust arguments', () => {
@@ -258,6 +263,77 @@ test('every Orbit event matches raw contract-event XDR and its paired native SAC
   }
   const evidence = requireEvent(tx.release, contractId, 'released');
   assert.deepEqual(evidence.data, ['1', accounts.agent, '500000000', milestone.sha256]);
+});
+
+function interruptedLock(t) {
+  const op = createOperation(contractId, { ...milestone, client: accounts.client, agent: accounts.agent });
+  const client = { address: accounts.client, sign: () => assert.fail('Unexpected second signature') };
+  const payer = { address: accounts.deployer };
+  const pending = {
+    hash: tx.create.hash, sourceAccount: client.address, feeAccount: payer.address,
+    operationHash: sha(op.toXDR()), maxTime: 2000, firstLedger: 100,
+  };
+  t.mock.method(network, 'getAccount', () => assert.fail('Unexpected new transaction'));
+  t.mock.method(network, 'sendTransaction', () => assert.fail('Unexpected resubmission'));
+  return { op, client, payer, tracker: { pending } };
+}
+
+test('an interrupted lock resumes by hash without signing or submitting another transaction', async t => {
+  const { op, client, payer, tracker } = interruptedLock(t);
+  t.mock.method(network, 'getTransaction', async hash => {
+    assert.equal(hash, tx.create.hash);
+    return {
+      status: 'SUCCESS', txHash: hash, returnValue: idVal(1), ledger: tx.create.ledger,
+      createdAt: Date.parse(tx.create.createdAt) / 1000, feeBump: true,
+      resultXdr: { feeCharged: () => tx.create.feeChargedStroops },
+      events: { contractEventsXdr: [tx.create.events.map(event => xdr.ContractEvent.fromXDR(event.xdr, 'base64'))] },
+    };
+  });
+  const confirmed = await submit(client, op, payer, tracker);
+  assert.equal(confirmed.hash, tx.create.hash);
+  assert.equal(confirmed.returnValue, '1');
+  assert.deepEqual(confirmed.events, tx.create.events);
+  assert.equal(tracker.pending, undefined);
+});
+
+test('an unresolved transaction cannot be replaced by different terms or a different signer', async t => {
+  const { client, op, payer, tracker } = interruptedLock(t);
+  const changed = createOperation(contractId, {
+    ...milestone, amountXlm: '51', client: accounts.client, agent: accounts.agent,
+  });
+  await assert.rejects(submit(client, changed, payer, tracker), /different transaction/);
+  await assert.rejects(submit({ address: accounts.agent }, op, payer, tracker), /different transaction/);
+  await assert.rejects(submit(client, op, undefined, tracker), /different transaction/);
+  assert.equal(tracker.pending.hash, tx.create.hash);
+});
+
+test('only definitive failure or expiry with full RPC history clears a missing submission', async t => {
+  const { client, op, payer, tracker } = interruptedLock(t);
+  const first = tracker.pending;
+  const replies = [
+    { status: 'NOT_FOUND', latestLedgerCloseTime: 2010, oldestLedger: 101 },
+    { status: 'NOT_FOUND', latestLedgerCloseTime: 2010, oldestLedger: 99 },
+    { status: 'FAILED' },
+  ];
+  t.mock.method(network, 'getTransaction', async hash => {
+    assert.equal(hash, first.hash);
+    return { ...replies.shift(), txHash: hash };
+  });
+  await assert.rejects(submit(client, op, payer, tracker), /expired without inclusion/);
+  assert.equal(replies.length, 1);
+  assert.equal(tracker.pending, undefined);
+  tracker.pending = first;
+  await assert.rejects(submit(client, op, payer, tracker), /transaction failed/);
+  assert.equal(tracker.pending, undefined);
+});
+
+test('the refund runner waits through a ledger exactly at the deadline', async t => {
+  const ledgers = [{ sequence: 19, closeTime: '2000' }, { sequence: 20, closeTime: '2005' }];
+  t.mock.method(network, 'getLatestLedger', async () => ledgers.shift());
+  const observations = [];
+  const eligible = await afterDeadline(2000, (...args) => observations.push(args));
+  assert.deepEqual(observations, [[19, 0]]);
+  assert.deepEqual(eligible, { sequence: 20, closeTime: '2005' });
 });
 
 function walletFixture() {

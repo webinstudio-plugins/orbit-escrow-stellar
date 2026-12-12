@@ -14,11 +14,19 @@
 | SHA-256 of the 24,095-byte WASM | `ff3545ba5396ae8a130f0682d8cc34defda914ac44ead58616eacc50aad96092` |
 | Build and execution | [Rust 1.95.0 · Soroban SDK 22.0.11 · wasm32v1-none](https://github.com/webinstudio-plugins/orbit-escrow-stellar/actions/runs/48963244029) · Testnet protocol 30 |
 
+[![OrbitEscrow Testnet workspace showing RPC telemetry, the escrow runner and a settled record](./proofs/workspace.png)](https://webinstudio-plugins.github.io/orbit-escrow-stellar/)
+
+*Browser capture from 12 December 2026. Open the app for current contract totals.*
+
 ## Try it in under a minute
 
 1. Open the [workspace](https://webinstudio-plugins.github.io/orbit-escrow-stellar/#workspace) and click **Run sandbox escrow**. Friendbot funds two temporary Testnet wallets. Keep the tab open until the release confirms.
 2. Watch the client lock XLM. The runner adds one space and simulates `verify_and_release`. The deployed WASM returns `HashMismatch` and the runner reads back the unchanged open record. The agent then signs the authentic payload and receives XLM.
-3. Open **Inspect** for the new ID or choose **#1** and **#2** to see the original release and refund. Download the run receipt or inspect the [six original transactions](https://webinstudio-plugins.github.io/orbit-escrow-stellar/#proofs).
+3. Open **Inspect** for the new ID or see the [original release #1](https://webinstudio-plugins.github.io/orbit-escrow-stellar/?escrow=1#inspector) and [refund #2](https://webinstudio-plugins.github.io/orbit-escrow-stellar/?escrow=2#inspector). **Permalink** opens a shareable live record with just the ID in the URL. Download the run receipt or inspect the [six original transactions](https://webinstudio-plugins.github.io/orbit-escrow-stellar/#proofs).
+
+**Try a refund.** In Sandbox, set the amount to **15** and choose **12s refund** under Deadline. Click **Run 12-second refund** and keep the tab open. The runner waits until a ledger closes strictly after the deadline, then the client signs `reclaim_expired`. The temporary agent covers the refund fee so the client receives exactly 15 XLM. The receipt includes the starting ledger, deadline, first observed eligible ledger and confirmed refund.
+
+**If a connection drops**, keep the tab open and choose **Check submitted transaction**. The runner looks up the original signed hash before it lets you start another escrow. You can resume a confirmed lock in the same tab. An expired, open sandbox lock can also be reclaimed from its inspector while the temporary signer is available.
 
 **No wallet or faucet needed for read-only checks.** Use **Check in WASM** to compare two SHA-256 digests. In the inspector, open **Verify a deliverable** for escrow #1, try **Check hash**, then **Add one space**. The preview simulates the deployed contract without signing or submitting anything.
 
@@ -96,19 +104,22 @@ npm start
 Open [the local workspace](http://127.0.0.1:4173/). The default verification commands are read-only on Testnet.
 
 - `npm run verify` checks deployed bytecode, re-derives the contract ID and verifies the signatures. It compares the envelopes and results from Horizon and Stellar Expert, decodes the events, and reconstructs the account, vault and escrow changes from historical ledger entries.
-- `npm test` runs 43 checks including 13 live checks. Use `npm run test:offline` for the 30 local checks.
+- `npm test` runs 47 checks including 13 live checks. Use `npm run test:offline` for the 34 local checks.
 - `npm run test:pages` runs the browser suite against GitHub Pages.
 
 To exercise **new Testnet transactions** with ephemeral keys, use these commands individually.
 
 ```sh
 npm run test:browser -- --sandbox
+npm run test:browser -- --refund
 npm run test:browser -- --wallet-fixture
 npm run proof -- --local
 npm run verify -- --local
 ```
 
-The wallet fixture uses the Freighter API shape with an in-memory Testnet signer. It does not open a personal wallet. The isolated proof run deploys a fresh instance and stores its public receipt at `.orbit-local/replay.json`. For a deliberate redeployment, `npm run proof` replaces both canonical receipt files. Rebuild and update the deployment references before publishing a replacement.
+Use `npm run test:pages -- --sandbox --refund` to test both paths through the published app. The wallet fixture uses the Freighter API shape with an in-memory Testnet signer, deliberately interrupts confirmation reads and checks that a single client signature suffices. It does not open a personal wallet.
+
+The isolated proof run deploys a fresh instance and stores its public receipt at `.orbit-local/replay.json`. For a deliberate redeployment, `npm run proof` replaces both canonical receipt files. Rebuild and update the deployment references before publishing a replacement.
 
 ## Rebuild the contract
 

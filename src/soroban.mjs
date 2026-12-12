@@ -158,6 +158,19 @@ export async function readBalance(account, source) {
   return { ledger: response.ledger, stroops: response.value, xlm: stroopsToXlm(response.value) };
 }
 
+// Use RPC close time on both sides of the boundary. Wall time only limits
+// how long the UI waits for a ledger and never authorizes a refund.
+export async function afterDeadline(deadline, onLedger = () => {}) {
+  const cutoff = Date.now() + 90000;
+  while (Date.now() < cutoff) {
+    const { sequence, closeTime } = await retryRead(() => network.getLatestLedger());
+    if (Number(closeTime) > deadline) return { sequence, closeTime };
+    onLedger(sequence, deadline - Number(closeTime));
+    await sleep(1800);
+  }
+  throw new Error('No ledger closed after the refund deadline.');
+}
+
 export async function verifyDeployment(contractId, source, wasmHash) {
   const [token, code] = await Promise.all([
     view(contractId, source, 'get_token'),
@@ -180,21 +193,30 @@ export async function horizonTx(hash) {
   }, 5);
 }
 
-async function waitForTransaction(hash) {
+async function waitForTransaction(tracker) {
+  const { hash, maxTime, firstLedger } = tracker.pending;
   const cutoff = Date.now() + 95000;
   while (Date.now() < cutoff) {
     const result = await retryRead(() => network.getTransaction(hash));
-    if (result.status === 'FAILED') throw new Error(`Testnet transaction failed. ${hash}`);
+    check(result.txHash === hash, 'RPC returned a different transaction hash.');
+    if (result.status === 'FAILED') {
+      delete tracker.pending;
+      throw new Error(`Testnet transaction failed. ${hash}`);
+    }
     if (result.status === 'SUCCESS') return result;
     check(result.status === 'NOT_FOUND', 'Unexpected RPC transaction status.');
+    // A missing hash is final only when RPC covers the entire possible
+    // inclusion window and the signed transaction has expired on the ledger.
+    if (maxTime > 0 && Number(result.latestLedgerCloseTime) > maxTime && result.oldestLedger <= firstLedger) {
+      delete tracker.pending;
+      throw new Error(`Transaction expired without inclusion. ${hash}`);
+    }
     await sleep(1350);
   }
   throw new Error(`Confirmation timed out. Check this hash before retrying. ${hash}`);
 }
 
-// Signing follows successful simulation only. Resubmission, if needed, reuses
-// the same signed envelope. A timeout never triggers a second escrow creation.
-export async function submit(signer, op, feePayer) {
+async function broadcast(signer, op, feePayer, tracker, operationHash) {
   const account = await retryRead(() => network.getAccount(signer.address));
   const draft = unsigned(account, op);
   const simulation = await simulate(draft);
@@ -209,31 +231,52 @@ export async function submit(signer, op, feePayer) {
     envelope = await feePayer.sign(bump);
   }
   const hash = normalize(envelope.hash());
+  tracker.pending = {
+    hash, operationHash, sourceAccount: signer.address, feeAccount: feePayer?.address ?? signer.address,
+    maxTime: Number(signed.timeBounds.maxTime), firstLedger: simulation.latestLedger,
+  };
   let sent;
+  let lostReply = false;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       sent = await network.sendTransaction(envelope);
     } catch {
+      // A later rejection (e.g. bad sequence) cannot rule out the first
+      // submission having succeeded while the connection was down.
+      lostReply = true;
       if (attempt === 2) break;
     }
     if (sent && sent.status !== 'TRY_AGAIN_LATER') break;
     await sleep(1200 * (attempt + 1));
   }
-  if (sent?.status === 'ERROR') {
+  if (sent?.status === 'ERROR' && !lostReply) {
     const code = sent.errorResult?.result().switch().name;
+    delete tracker.pending;
     throw new Error(`Testnet rejected the transaction (${code ?? 'unknown'}). ${hash}`);
   }
   if (sent) check(sent.hash === hash, 'RPC returned a different transaction hash.');
-  const result = await waitForTransaction(hash);
-  check(result.txHash === hash && result.returnValue, 'Missing confirmed transaction return value.');
-  return {
+}
+
+// Keep only the public transaction identifiers in memory. On a lost response
+// the same run can check the original hash without signing a second lock.
+export async function submit(signer, op, feePayer, tracker = {}) {
+  const operationHash = await sha256Hex(op.toXDR());
+  if (!tracker.pending) await broadcast(signer, op, feePayer, tracker, operationHash);
+  const { hash, sourceAccount, feeAccount } = tracker.pending;
+  check(tracker.pending.operationHash === operationHash && sourceAccount === signer.address &&
+    feeAccount === (feePayer?.address ?? signer.address), 'A different transaction is awaiting confirmation.');
+  const result = await waitForTransaction(tracker);
+  check(result.returnValue, 'Missing confirmed transaction return value.');
+  const tx = {
     hash, ledger: result.ledger, createdAt: new Date(result.createdAt * 1000).toISOString(),
-    sourceAccount: signer.address, feeAccount: feePayer?.address ?? signer.address,
+    sourceAccount, feeAccount,
     feeChargedStroops: result.resultXdr.feeCharged().toString(), feeBump: result.feeBump,
     successful: true, explorerUrl: `${STELLAR_EXPERT_TX_BASE}/${hash}`,
     returnValue: fromVal(result.returnValue),
     events: result.events.contractEventsXdr.flat().map(decodeEvent),
   };
+  delete tracker.pending;
+  return tx;
 }
 
 export function requireEvent(tx, contractId, kind) {
@@ -254,9 +297,9 @@ export function createOperation(contractId, { client, agent, amountXlm, sha256, 
   );
 }
 
-export async function createEscrow(contractId, client, agent, details, feePayer) {
+export async function createEscrow(contractId, client, agent, details, feePayer, tracker) {
   const op = createOperation(contractId, { ...details, client: client.address, agent: agent.address });
-  const tx = await submit(client, op, feePayer);
+  const tx = await submit(client, op, feePayer, tracker);
   const event = requireEvent(tx, contractId, 'created');
   check(event.data[0] === tx.returnValue && event.data[1] === client.address &&
     event.data[2] === agent.address && event.data[3] === String(xlmToStroops(details.amountXlm)) &&
@@ -286,17 +329,17 @@ export async function tamperTest(contractId, agentAddress, id, payload) {
   };
 }
 
-export async function releaseEscrow(contractId, agent, id, payload, feePayer) {
+export async function releaseEscrow(contractId, agent, id, payload, feePayer, tracker) {
   const op = new Contract(contractId).call('verify_and_release', idVal(id), bytesVal(payload));
-  const tx = await submit(agent, op, feePayer);
+  const tx = await submit(agent, op, feePayer, tracker);
   const event = requireEvent(tx, contractId, 'released');
   check(tx.returnValue === await sha256Hex(payload) && event.data[0] === String(id) &&
     event.data[1] === agent.address && event.data[3] === tx.returnValue, 'Release event or digest mismatch.');
   return tx;
 }
 
-export async function reclaimEscrow(contractId, client, id, feePayer) {
-  const tx = await submit(client, new Contract(contractId).call('reclaim_expired', idVal(id)), feePayer);
+export async function reclaimEscrow(contractId, client, id, feePayer, tracker) {
+  const tx = await submit(client, new Contract(contractId).call('reclaim_expired', idVal(id)), feePayer, tracker);
   const event = requireEvent(tx, contractId, 'reclaimed');
   check(event.data[0] === String(id) && event.data[1] === client.address &&
     event.data[2] === tx.returnValue, 'Reclaim event mismatch.');
