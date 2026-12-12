@@ -5,7 +5,7 @@
 
 **A signed XLM milestone escrow on Stellar Testnet.** A client locks native XLM against a SHA-256 commitment. A Soroban contract verifies the exact delivered bytes and pays the designated agent in the same invocation. If the deadline passes first, the client can sign a refund.
 
-[Open the live app](https://webinstudio-plugins.github.io/orbit-escrow-stellar/) · [Inspect the contract](https://stellar.expert/explorer/testnet/contract/CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL) · [Download the WASM](./docs/orbit_escrow.wasm) · [Read the receipt](./testnet-proofs.json)
+[Open the live app](https://webinstudio-plugins.github.io/orbit-escrow-stellar/) · [Inspect the contract](https://stellar.expert/explorer/testnet/contract/CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL) · [Download the WASM](./docs/orbit_escrow.wasm) · [Read the receipt](./testnet-proofs.json) · [Verification report](./codex_orbit_v2_report.md)
 
 | Deployment | Verified value |
 | --- | --- |
