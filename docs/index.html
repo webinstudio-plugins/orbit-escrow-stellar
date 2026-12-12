@@ -1,272 +1,263 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OrbitEscrow — Autonomous Stellar Milestone Escrow &amp; Atomic Settlement</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.bundle.js" defer></script>
-  </head>
-  <body>
-    <div class="orbit-bg" aria-hidden="true">
-      <div class="glow glow-1"></div>
-      <div class="glow glow-2"></div>
-      <div class="grid-overlay"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a12">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Try live XLM escrow on Stellar Testnet. A Soroban smart contract checks the SHA-256 of a deliverable, pays the agent or refunds the client after expiry.">
+  <title>OrbitEscrow · Soroban milestone escrow</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/orbit.webp" as="image">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.bundle.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V5a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h15a1 1 0 0 0 1-1v-4M3 7h17a1 1 0 0 1 1 1v3m-4 0h5v5h-5a2.5 2.5 0 1 1 0-5z"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56l-.02-2.18c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.3 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14l-.01 3.18c0 .32.2.67.79.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6.5 6H18v11.5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 3h8v8m0-8L10 14m-1-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-contract" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-9.5 9.5L12 17l9.5-4.5m-19 4.5 9.5 4.5 9.5-4.5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></symbol>
+      <symbol id="i-release" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="i-refund" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M12 8v5l3 2"/></symbol>
+      <symbol id="i-runner" viewBox="0 0 24 24"><path d="M3.5 5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM7.5 8l4 4-4 4M13 16h4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+      <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2c2 2 6.5 3.4 8 3.4v5c0 5.8-3.9 9.8-8 11.6-4.1-1.8-8-5.8-8-11.6v-5C6 5 10 4 12 2Zm-3.5 9.5L11 14l4.5-5"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-5l3 3M21 2v6h-6M21 14a9 9 0 0 1-15 5l-3-3M3 22v-6h6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-stellar" viewBox="0 0 24 24"><path d="M4 14a8.4 8.4 0 0 1 15-7L2 15m18-5a8.4 8.4 0 0 1-15 7l17-8M19 7l3-1.5M5 17l-3 1.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3Zm4 5h6m-6 5h4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip" href="#runner">Skip to escrow runner</a>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="#workspace"><img src="./assets/icon.svg" alt="" width="38" height="38">OrbitEscrow<span class="version">v2.0</span></a>
+      <nav aria-label="Main">
+        <a href="#workspace" aria-current="location">Workspace</a>
+        <a href="#proofs">Transactions</a>
+        <a href="#architecture">How it works</a>
+      </nav>
+      <div class="actions">
+        <a href="https://github.com/webinstudio-plugins/orbit-escrow-stellar" class="github" aria-label="View source on GitHub" title="GitHub repository" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></a>
+        <button id="wallet" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg><span id="wallet-name">Connect wallet</span></button>
+      </div>
     </div>
-
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-orb"></span>
-        <div>
-          <span class="brand-name">OrbitEscrow</span>
-          <span class="brand-tag">Stellar Testnet · Full Orbit</span>
+  </header>
+  <main>
+    <noscript>Enable JavaScript to interact with the deployed Testnet contract.</noscript>
+    <section id="workspace" aria-labelledby="headline">
+      <div class="hero shell">
+        <div class="orbit-art" aria-hidden="true"></div>
+        <div class="intro">
+          <div class="telemetry" id="telemetry">
+            <span class="testnet"><i class="dot"></i>Stellar Testnet</span>
+            <span class="ledger"><svg class="icon" aria-hidden="true"><use href="#i-pulse"></use></svg><span id="ledger">Connecting to RPC</span></span>
+            <span id="protocol"></span>
+          </div>
+          <h1 id="headline">Proof before <em>payout.</em></h1>
+          <p>Soroban checks the deliverable’s SHA-256 hash and releases locked XLM to the agent in one transaction.</p>
+          <div class="contract">
+            <svg class="icon" aria-hidden="true"><use href="#i-contract"></use></svg><span class="contract-label">Contract</span>
+            <a id="contract-link" target="_blank" rel="noopener noreferrer"><code id="contract-id"></code><svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg></a>
+            <button class="icon-button" id="copy-contract" aria-label="Copy contract ID" title="Copy contract ID"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          </div>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span id="soroban-pill" class="status-pill">
-          <span class="dot"></span>
-          <span id="soroban-pill-text">Connecting Soroban RPC...</span>
-        </span>
-        <a
-          class="ghost-btn"
-          href="https://github.com/webinstudio-plugins/orbit-escrow-stellar"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub Repo
-        </a>
+      <div class="shell stats" aria-label="Live Soroban contract totals">
+        <div class="metric created"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span><div><span>Escrows created</span><strong id="stat-created">—</strong></div></div>
+        <div class="metric locked"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span><div><span>XLM locked</span><strong id="stat-locked">—</strong></div></div>
+        <div class="metric released"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-release"></use></svg></span><div><span>XLM released</span><strong id="stat-released">—</strong></div></div>
+        <div class="metric reclaimed"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-refund"></use></svg></span><div><span>XLM reclaimed</span><strong id="stat-reclaimed">—</strong></div></div>
+        <button id="refresh" class="icon-button" title="Refresh live stats" aria-label="Refresh live contract stats"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
       </div>
-    </header>
+      <div class="shell" role="status" id="rpc-message" hidden></div>
+    </section>
 
-    <main class="container">
-      <section class="hero card">
-        <div class="hero-copy">
-          <p class="eyebrow">AUTONOMOUS AI-AGENT &amp; FREELANCER SETTLEMENT ENGINE</p>
-          <h1>Hash-Locked Milestone Escrow on Stellar L1 + Soroban</h1>
-          <p class="subtitle">
-            Trustless milestone payouts with <strong>zero custodial middleman</strong>. Locks XLM in
-            time-bound <code>ClaimableBalance</code> predicates, anchors deliverable SHA-256 digests
-            on-chain via <code>ManageData</code> + <code>Memo.hash</code>, and streams live Soroban
-            Testnet telemetry.
-          </p>
-          <div class="hero-cta">
-            <button id="run-live-btn" class="primary-btn" type="button">
-              Run New Live Testnet Escrow (Friendbot → Lock → Verify SHA-256 → Claim)
-            </button>
-            <button id="refresh-proof-btn" class="secondary-btn" type="button">
-              Re-Verify Pre-Captured Proof on Horizon
-            </button>
+    <div class="shell workspace-grid">
+      <section class="panel" id="runner" aria-labelledby="runner-heading">
+        <div class="panel-heading">
+          <h2 id="runner-heading"><svg class="icon" aria-hidden="true"><use href="#i-runner"></use></svg>Escrow runner</h2>
+          <div class="switch" role="group" aria-label="Wallet mode">
+            <button type="button" id="sandbox" aria-pressed="true">Sandbox</button>
+            <button type="button" id="freighter-mode" aria-pressed="false">Freighter</button>
           </div>
-          <div id="live-status-banner" class="live-banner hidden" role="status"></div>
         </div>
-        <div class="telemetry-panel">
-          <div class="telemetry-header">
-            <span>Live Soroban Testnet RPC</span>
-            <code id="rpc-endpoint">soroban-testnet.stellar.org</code>
+        <p class="help" id="mode-description">Friendbot funds two temporary wallets.</p>
+        <form id="run-form">
+          <fieldset id="fields">
+            <div class="pair">
+              <div>
+                <label for="amount">Amount</label>
+                <div class="input-wrap">
+                  <input id="amount" value="50" inputmode="decimal" maxlength="13" autocomplete="off" required>
+                  <span class="suffix"><svg class="icon" aria-hidden="true"><use href="#i-stellar"></use></svg> XLM</span>
+                </div>
+              </div>
+              <div>
+                <label for="window">Deadline</label>
+                <div class="input-wrap">
+                  <svg class="icon prefix" aria-hidden="true"><use href="#i-time"></use></svg>
+                  <select id="window">
+                    <option value="300">5 minutes</option>
+                    <option value="3600" selected>1 hour</option>
+                    <option value="86400">24 hours</option>
+                    <option value="604800">7 days</option>
+                  </select>
+                  <svg class="icon suffix" aria-hidden="true"><use href="#i-down"></use></svg>
+                </div>
+              </div>
+            </div>
+            <details class="payload">
+              <summary><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span id="title-preview">Milestone &amp; deliverable</span><code id="digest"></code><svg class="icon chevron" aria-hidden="true"><use href="#i-down"></use></svg></summary>
+              <label for="title">Milestone title</label>
+              <input type="text" id="title" maxlength="70" autocomplete="off" required>
+              <label for="payload">Exact UTF-8 text to publish at release</label>
+              <textarea id="payload" rows="7" maxlength="4096" spellcheck="false" required></textarea>
+              <p class="help">Use public test data only. The contract checks every byte, including spaces.</p>
+            </details>
+          </fieldset>
+          <button type="submit" class="primary" id="run"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span id="run-label">Run sandbox escrow</span></button>
+        </form>
+        <div class="run-message" id="run-message" role="status" hidden></div>
+        <ol id="steps" aria-label="Live execution progress">
+          <li data-step="fund"><span class="step-no">1</span><span>Fund wallets</span><span class="step-note">Friendbot</span></li>
+          <li data-step="create"><span class="step-no">2</span><span>Lock XLM</span><span class="step-note">Create escrow</span></li>
+          <li data-step="tamper"><span class="step-no">3</span><span>Test tampering</span><span class="step-note">WASM simulation</span></li>
+          <li data-step="release"><span class="step-no">4</span><span>Release payment</span><span class="step-note">SHA-256 check</span></li>
+        </ol>
+        <div class="session-links" hidden id="session-links">
+          <button id="inspect-run" class="link-button"><svg class="icon" aria-hidden="true"><use href="#i-find"></use></svg>Inspect escrow</button>
+          <button id="save-run" class="link-button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Run receipt</button>
+        </div>
+        <div class="lab">
+          <div class="status-line">
+            <h3>One-byte test</h3>
+            <button type="button" id="probe" class="link-button">Check in WASM <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
           </div>
-          <dl class="telemetry-grid">
-            <div>
-              <dt>Health</dt>
-              <dd id="tel-health">—</dd>
-            </div>
-            <div>
-              <dt>Latest Ledger</dt>
-              <dd id="tel-ledger">—</dd>
-            </div>
-            <div>
-              <dt>Protocol</dt>
-              <dd id="tel-protocol">—</dd>
-            </div>
-            <div>
-              <dt>Native XLM SAC</dt>
-              <dd><code id="tel-sac" class="mono-xs">CDLZFC...GCYSC</code></dd>
-            </div>
-          </dl>
+          <p id="probe-state" role="status">Local SHA-256 preview. Check both hashes on Testnet without a wallet.</p>
+          <div class="hash-pair"><span>Original</span><code id="hash-clean"></code></div>
+          <div class="hash-pair"><span>+1 space</span><code id="hash-changed"></code></div>
         </div>
       </section>
 
-      <section class="grid-two">
-        <article class="card">
-          <div class="card-head">
-            <h2>1. On-Chain Testnet Escrow Receipt</h2>
-            <span id="receipt-badge" class="badge badge-verified">Loading Proof...</span>
+      <section class="panel" id="inspector" aria-labelledby="inspector-heading">
+        <div class="panel-heading">
+          <h2 id="inspector-heading"><svg class="icon" aria-hidden="true"><use href="#i-find"></use></svg>Escrow inspector</h2>
+          <span class="live" id="inspector-status"><i class="dot"></i><span>Reading</span></span>
+        </div>
+        <p class="help">Look up any escrow ID directly from contract storage.</p>
+        <form id="lookup">
+          <div class="input-wrap">
+            <label class="prefix" for="lookup-id">ID</label>
+            <input id="lookup-id" type="text" inputmode="numeric" autocomplete="off" aria-label="Escrow ID" value="1" maxlength="20" required>
           </div>
-          <p class="muted">
-            Every hash below is verified directly against <code>horizon-testnet.stellar.org</code>.
-            Run a brand-new cycle anytime using ephemeral in-memory Testnet keys ($0 cost).
-          </p>
-
-          <div class="kv-list" id="receipt-summary">
-            <div class="kv-row">
-              <span>Milestone ID</span>
-              <code id="r-milestone">—</code>
-            </div>
-            <div class="kv-row">
-              <span>Escrow Amount</span>
-              <strong id="r-amount">—</strong>
-            </div>
-            <div class="kv-row">
-              <span>Claimable Balance ID</span>
-              <code id="r-cbid" class="truncate">—</code>
-            </div>
-            <div class="kv-row">
-              <span>Deliverable SHA-256</span>
-              <code id="r-sha256" class="truncate">—</code>
-            </div>
-            <div class="kv-row">
-              <span>TX #1 (Lock + ManageData)</span>
-              <div class="tx-links">
-                <code id="r-tx1" class="truncate">—</code>
-                <a id="r-tx1-link" href="#" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>
-                <span id="r-tx1-status" class="mini-status">—</span>
-              </div>
-            </div>
-            <div class="kv-row">
-              <span>TX #2 (Claim + Receipt)</span>
-              <div class="tx-links">
-                <code id="r-tx2" class="truncate">—</code>
-                <a id="r-tx2-link" href="#" target="_blank" rel="noopener noreferrer">stellar.expert ↗</a>
-                <span id="r-tx2-status" class="mini-status">—</span>
-              </div>
-            </div>
-            <div class="kv-row">
-              <span>Client Public Key</span>
-              <div class="tx-links">
-                <code id="r-client" class="truncate">—</code>
-                <a id="r-client-link" href="#" target="_blank" rel="noopener noreferrer">Account ↗</a>
-              </div>
-            </div>
-            <div class="kv-row">
-              <span>Agent Public Key (Final XLM)</span>
-              <div class="tx-links">
-                <code id="r-agent" class="truncate">—</code>
-                <span id="r-agent-bal" class="mini-status">—</span>
-                <a id="r-agent-link" href="#" target="_blank" rel="noopener noreferrer">Account ↗</a>
-              </div>
-            </div>
+          <button type="submit" class="secondary" id="inspect">Inspect <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        </form>
+        <div class="quick" aria-label="Example escrows">
+          <span>Quick look</span>
+          <button data-id="1">#1</button>
+          <button data-id="2">#2</button>
+          <button id="latest">Latest</button>
+        </div>
+        <p id="lookup-message" class="help" role="status">Reading the latest contract state…</p>
+        <div id="escrow" hidden>
+          <div class="summary">
+            <div class="status-line"><span id="escrow-id"></span><span id="escrow-status" class="badge"></span></div>
+            <strong id="escrow-amount"></strong><span class="xlm"> XLM</span>
+            <p id="escrow-title"></p>
           </div>
-
-          <div class="card-actions">
-            <button id="export-json-btn" class="secondary-btn" type="button">
-              Download Audit Receipt (.json)
-            </button>
-            <button id="copy-json-btn" class="ghost-btn" type="button">Copy JSON</button>
+          <dl id="escrow-data"></dl>
+          <div class="inspector-actions">
+            <span id="read-ledger"></span>
+            <button class="link-button" id="record"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Record</button>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h2>2. Escrow Config &amp; Execution Timeline</h2>
-            <span class="badge">Zero Extension Required</span>
-          </div>
-
-          <form id="escrow-form" class="form-grid">
-            <label>
-              Milestone ID
-              <input id="input-milestone" type="text" value="MS-02-LIVE-JUDGE-DEMO" maxlength="40" required />
-            </label>
-            <label>
-              Escrow Amount (XLM)
-              <input id="input-amount" type="number" min="1" max="5000" step="1" value="50" required />
-            </label>
-            <label>
-              Deadline Window (Seconds)
-              <input id="input-window" type="number" min="60" max="604800" step="60" value="86400" required />
-            </label>
-          </form>
-
-          <ol class="timeline" id="execution-timeline">
-            <li data-step="keygen">
-              <strong>Ephemeral Testnet Keypairs</strong>
-              <span>Client &amp; Agent keys generated in-memory (secrets never stored)</span>
-            </li>
-            <li data-step="friendbot">
-              <strong>Friendbot Provisioning</strong>
-              <span>10,000 Testnet XLM funded per wallet via friendbot.stellar.org</span>
-            </li>
-            <li data-step="lock">
-              <strong>TX #1 · Lock &amp; Hash Commitment</strong>
-              <span>Memo.hash + ManageData + time-bound ClaimableBalance</span>
-            </li>
-            <li data-step="verify">
-              <strong>Cryptographic SHA-256 Gate</strong>
-              <span>Deliverable payload digest matched against on-chain commitment</span>
-            </li>
-            <li data-step="claim">
-              <strong>TX #2 · Atomic Settlement &amp; Receipt</strong>
-              <span>claimClaimableBalance + ManageData settlement proof</span>
-            </li>
-          </ol>
-        </article>
+          <button class="secondary" id="reclaim" hidden>Reclaim expired XLM</button>
+          <p class="help" role="status" id="reclaim-result" hidden></p>
+          <details class="payload verify" id="verify">
+            <summary><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Verify a deliverable <svg class="icon chevron" aria-hidden="true"><use href="#i-down"></use></svg></summary>
+            <p class="help">Send public text to <code>verify_hash_preview</code> on Testnet. A read-only simulation compares its digest with this escrow’s commitment.</p>
+            <label for="preview-input">Test payload</label>
+            <textarea id="preview-input" rows="6" spellcheck="false" maxlength="4096"></textarea>
+            <div class="button-row">
+              <button id="compare" class="secondary">Check hash</button>
+              <button id="mutate" class="link-button">Add one space</button>
+              <button id="restore" class="link-button">Reset</button>
+            </div>
+            <p role="status" id="comparison"></p>
+          </details>
+        </div>
       </section>
-
-      <section class="grid-two">
-        <article class="card">
-          <div class="card-head">
-            <h2>3. Deliverable SHA-256 Verifier</h2>
-            <span id="verifier-badge" class="badge badge-verified">MATCH</span>
-          </div>
-          <p class="muted">
-            Edit the deliverable JSON below to test tamper detection in real time against the
-            on-chain committed SHA-256 digest.
-          </p>
-          <label class="full-label">
-            Deliverable Payload
-            <textarea id="deliverable-input" rows="7" spellcheck="false"></textarea>
-          </label>
-          <div class="kv-list compact">
-            <div class="kv-row">
-              <span>Computed SHA-256</span>
-              <code id="v-actual" class="truncate">—</code>
-            </div>
-            <div class="kv-row">
-              <span>Expected On-Chain SHA-256</span>
-              <code id="v-expected" class="truncate">—</code>
-            </div>
-          </div>
+    </div>
+    <section id="proofs" class="shell panel wide" aria-labelledby="proof-heading">
+      <div class="panel-heading">
+        <h2 id="proof-heading"><svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg>Deployment &amp; transactions</h2>
+        <div class="button-row">
+          <button class="secondary small" id="recheck"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>Verify on Horizon</button>
+          <a class="secondary small" href="./testnet-proofs.json" download="orbit-testnet-proofs.json"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Receipt JSON</a>
+        </div>
+      </div>
+      <p id="verification" class="help" role="status">Checking the original six transactions on Horizon…</p>
+      <div class="table">
+        <table>
+          <caption class="sr-only">Stellar Testnet deployment and original escrow transactions</caption>
+          <thead><tr><th>Action</th><th>Principal</th><th>Ledger</th><th>Fee in XLM</th><th>Transaction</th><th>Horizon</th></tr></thead>
+          <tbody id="transactions"></tbody>
+        </table>
+      </div>
+      <div class="tamper-note">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Tamper test</span>
+        <p id="tamper-proof"></p>
+      </div>
+      <p class="help proof-note">The deployer paid network fees and storage rent. The first lock extended the contract’s storage lifetime. The original agent received 50 XLM and the client reclaimed 15 XLM.</p>
+    </section>
+    <section id="architecture" class="shell" aria-labelledby="how-heading">
+      <div class="panel-heading">
+        <h2 id="how-heading">How it works</h2>
+        <a class="link-button" href="https://github.com/webinstudio-plugins/orbit-escrow-stellar/blob/main/contracts/orbit-escrow/src/lib.rs" target="_blank" rel="noopener noreferrer">Read the Rust contract <svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg></a>
+      </div>
+      <div class="explainer">
+        <article><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><h3>Commit the hash</h3>
+          <p>The client signs a lock with the intended agent, deadline and digest. The native Stellar Asset Contract transfers XLM into the escrow contract.</p>
         </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h2>4. Predicate &amp; ClaimableBalance Inspector</h2>
-            <span class="badge">Native Stellar L1</span>
-          </div>
-          <p class="muted">
-            Dual-predicate enforcement ensures only the Agent can claim before the deadline, while
-            the Client automatically regains sole clawback rights after expiration.
-          </p>
-          <div class="predicate-box">
-            <div class="pred-card">
-              <span class="pred-role">Agent Release Predicate</span>
-              <code id="pred-agent">before_absolute_time(—)</code>
-              <small id="pred-deadline-iso">Deadline UTC: —</small>
-            </div>
-            <div class="pred-card">
-              <span class="pred-role">Client Auto-Clawback Predicate</span>
-              <code id="pred-client">not(before_absolute_time(—))</code>
-              <small>Active automatically if Agent misses deadline</small>
-            </div>
-          </div>
-          <div class="horizon-raw">
-            <div class="raw-head">
-              <span>Live Horizon Claimable Balance / TX State</span>
-              <code id="cb-state-label">checking...</code>
-            </div>
-            <pre id="horizon-json-preview">Loading live Horizon verification...</pre>
-          </div>
+        <article><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><h3>Verify and release</h3>
+          <p>The agent signs with the exact bytes by the deadline. Soroban computes SHA-256 and pays the stored agent atomically. One changed byte blocks payment.</p>
         </article>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <span>OrbitEscrow · MIT Open Source · Built for Stellar Hacks: Full Orbit</span>
-      <span>100% Real Stellar Testnet · $0 Custodial Fees</span>
-    </footer>
-  </body>
+        <article><svg class="icon" aria-hidden="true"><use href="#i-refund"></use></svg><h3>Reclaim after expiry</h3>
+          <p>Once ledger time passes the deadline, the client can sign a refund. Both paths close the escrow permanently. No background timer sends funds.</p>
+        </article>
+      </div>
+      <details class="panel comparison" open>
+        <summary>Classic L1 vs. Soroban <svg class="icon chevron" aria-hidden="true"><use href="#i-down"></use></svg></summary>
+        <div class="compare-grid">
+          <div><h3>Classic L1 <span>v1</span></h3><p><code>ManageData</code> recorded the hash. A <code>ClaimableBalance</code> checked the claimant and time. The app performed the content check, so the agent could bypass it.</p></div>
+          <div><h3>Soroban contract <span>v2</span></h3><p>Rust enforces authorization, ledger time and hash equality inside WASM. A mismatch aborts settlement before the SEP-41 transfer. The escrow and counters update together.</p></div>
+        </div>
+        <p class="limitation">Use this for known bytes or a pre-agreed secret. A digest proves an exact match. It cannot judge work quality or keep the released payload private.</p>
+        <div class="foot-links">
+          <a id="asset-link" class="link-button" target="_blank" rel="noopener noreferrer">Native XLM contract <svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg></a>
+          <a class="link-button" href="./orbit_escrow.wasm" download><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Contract WASM</a>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="shell">
+    <span>OrbitEscrow · Stellar Hacks Full Orbit</span>
+    <a href="https://github.com/webinstudio-plugins/orbit-escrow-stellar" target="_blank" rel="noopener noreferrer">Open source · MIT <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></a>
+  </footer>
+  <div id="toast" role="status" hidden></div>
+</body>
 </html>

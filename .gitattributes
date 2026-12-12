@@ -3,3 +3,4 @@
 *.woff2 binary
 *.png binary
 *.webp binary
+docs/app.bundle.js linguist-generated=true -diff

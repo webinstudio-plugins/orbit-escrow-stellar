@@ -58,3 +58,22 @@ jobs:
           if-no-files-found: error
       - name: Check published bytecode against the Rust build
         run: cmp target/wasm32v1-none/release/orbit_escrow.wasm ../../docs/orbit_escrow.wasm
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Reproduce the Pages bundle
+        run: |
+          npm run build
+          git diff --exit-code -- docs/app.bundle.js
+      - name: Run unit and read-only Testnet checks
+        run: npm test
