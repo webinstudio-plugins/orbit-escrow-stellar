@@ -1,7 +1,7 @@
 import { Asset, BASE_FEE, Horizon, Keypair, Memo, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
 import {
-  HORIZON_TESTNET_URL, SOROBAN_TESTNET_URL, TESTNET_PASSPHRASE,
-  formatXlmAmount, sha256Hex, hexToBytes, fundWithFriendbot, buildEscrowClaimants,
+  HORIZON_TESTNET_URL, NATIVE_XLM_SAC, SOROBAN_TESTNET_URL, TESTNET_PASSPHRASE,
+  formatXlmAmount, sha256Hex, fundWithFriendbot, buildEscrowClaimants,
   verifyDeliverable, querySorobanTelemetry, parseHorizonTransaction, STELLAR_EXPERT_ACCOUNT_BASE,
 } from './escrow-core.mjs';
 
@@ -38,7 +38,6 @@ export async function executeLiveTestnetEscrow({
 
   onProgress('hashing', 'Computing SHA-256 deliverable commitment...');
   const specSha256 = await sha256Hex(payloadText);
-  const hashBytes = hexToBytes(specSha256);
 
   onProgress('keygen', 'Generating ephemeral Testnet Client & Agent keypairs...');
   const clientKp = Keypair.random();
@@ -63,7 +62,7 @@ export async function executeLiveTestnetEscrow({
     fee: String(Number(BASE_FEE) * 3),
     networkPassphrase: TESTNET_PASSPHRASE,
   })
-    .addMemo(Memo.hash(hashBytes))
+    .addMemo(Memo.hash(specSha256))
     .addOperation(
       Operation.manageData({
         name: 'orbit_milestone_id',
