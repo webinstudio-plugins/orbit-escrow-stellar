@@ -1,28 +1,47 @@
 {
   "name": "orbit-escrow-stellar",
-  "version": "1.0.0",
-  "description": "OrbitEscrow: Autonomous AI-Agent & Freelancer Hash-Locked Milestone Escrow + Atomic Settlement Engine on Stellar Testnet",
+  "version": "2.0.0",
+  "description": "Signed, hash-locked milestone escrow for native XLM on Stellar Testnet, enforced by Soroban.",
   "type": "module",
-  "main": "src/escrow-core.mjs",
+  "main": "src/soroban.mjs",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "proof": "node scripts/run-testnet-proof.mjs",
-    "build": "esbuild docs/app-src.js --bundle --format=iife --platform=browser --minify --outfile=docs/app.bundle.js",
-    "test": "node --test tests/escrow.test.mjs"
+    "proof": "node scripts/deploy-soroban-testnet.mjs",
+    "verify": "node scripts/verify-testnet.mjs",
+    "proof:classic": "node scripts/run-testnet-proof.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "esbuild docs/app-src.js --bundle --format=iife --platform=browser --inject:src/browser-buffer.mjs --minify --outfile=docs/app.bundle.js",
+    "test": "node --test tests/escrow.test.mjs",
+    "test:offline": "node --test --test-skip-pattern=\"^live \" tests/escrow.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:pages": "node tests/browser.mjs --live"
   },
   "keywords": [
     "stellar",
     "soroban",
     "escrow",
-    "claimable-balance",
+    "rust",
     "ai-agents",
     "micropayments",
     "testnet"
   ],
   "license": "MIT",
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "toml": "5.0.1"
+    }
+  },
   "dependencies": {
-    "@stellar/stellar-sdk": "^14.6.1"
+    "@stellar/freighter-api": "^6.0.1",
+    "@stellar/stellar-base": "14.1.0",
+    "@stellar/stellar-sdk": "^14.6.1",
+    "buffer": "^6.0.3"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
   }
 }

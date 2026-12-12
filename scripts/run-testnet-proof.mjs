@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { executeLiveTestnetEscrow } from '../src/escrow-core.mjs';
+import { executeLiveTestnetEscrow } from '../src/classic.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -28,13 +28,12 @@ async function main() {
     },
   });
 
-  const rootProofPath = path.join(ROOT_DIR, 'testnet-proofs.json');
-  const docsProofPath = path.join(ROOT_DIR, 'docs', 'testnet-proofs.json');
+  // The legacy demo must never replace the published Soroban deployment.
+  const rootProofPath = path.join(ROOT_DIR, '.orbit-local', 'classic-v1.json');
 
-  await fs.mkdir(path.dirname(docsProofPath), { recursive: true });
+  await fs.mkdir(path.dirname(rootProofPath), { recursive: true });
   const serialized = JSON.stringify(receipt, null, 2) + '\n';
   await fs.writeFile(rootProofPath, serialized, 'utf8');
-  await fs.writeFile(docsProofPath, serialized, 'utf8');
 
   console.log('\n=== LIVE TESTNET PROOF CAPTURED ===');
   console.log('Client Public Key :', receipt.accounts.clientPublicKey);
@@ -46,10 +45,10 @@ async function main() {
   console.log('Settle TX #2 URL  :', receipt.transactions.settleTx.explorerUrl);
   console.log('Soroban Ledger #  :', receipt.sorobanTelemetry.latestLedger.sequence);
   console.log('Agent Final XLM   :', receipt.accounts.agentFinalXlm);
-  console.log('Saved to          :', rootProofPath, 'and', docsProofPath);
+  console.log('Saved to          :', rootProofPath);
 }
 
 main().catch((err) => {
-  console.error('Live Testnet Proof failed:', err);
+  console.error('Classic Testnet proof failed', String(err.message).replace(/S[A-Z2-7]{55}/g, '[redacted]'));
   process.exitCode = 1;
 });

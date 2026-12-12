@@ -1,14 +1,4 @@
-import {
-  Asset,
-  BASE_FEE,
-  Claimant,
-  Horizon,
-  Keypair,
-  Memo,
-  Networks,
-  Operation,
-  TransactionBuilder,
-} from '@stellar/stellar-sdk';
+import { Claimant, Networks } from '@stellar/stellar-base';
 
 export const HORIZON_TESTNET_URL = 'https://horizon-testnet.stellar.org';
 export const SOROBAN_TESTNET_URL = 'https://soroban-testnet.stellar.org';
@@ -43,7 +33,7 @@ export async function sha256Hex(input) {
 export function hexToBytes(hex) {
   const clean = String(hex).trim().toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(clean)) {
-    throw new Error(`Expected 64-char hex SHA-256 string, got: ${hex}`);
+    throw new Error('Expected 64-char hex SHA-256 string');
   }
   const bytes = new Uint8Array(32);
   for (let i = 0; i < 32; i++) {
@@ -52,15 +42,28 @@ export function hexToBytes(hex) {
   return bytes;
 }
 
-/**
- * Format Stellar amount to 7 decimal places (stroop precision).
- */
+// Keep XLM exact across form input, i128 arguments and Horizon balances.
+export const STROOPS = 10_000_000n;
+
+export function xlmToStroops(amount) {
+  const text = String(amount).trim();
+  if (!/^\d{1,12}(\.\d{1,7})?$/.test(text)) throw new Error('Invalid XLM escrow amount');
+  const [whole, fraction = ''] = text.split('.');
+  const value = BigInt(whole) * STROOPS + BigInt(fraction.padEnd(7, '0'));
+  if (value > 9223372036854775807n) throw new Error('Invalid XLM escrow amount');
+  return value;
+}
+
+export function stroopsToXlm(amount) {
+  const value = BigInt(amount);
+  const abs = value < 0n ? -value : value;
+  return `${value < 0n ? '-' : ''}${abs / STROOPS}.${String(abs % STROOPS).padStart(7, '0')}`;
+}
+
 export function formatXlmAmount(amount) {
-  const num = Number(amount);
-  if (!Number.isFinite(num) || num <= 0) {
-    throw new Error(`Invalid XLM escrow amount: ${amount}`);
-  }
-  return num.toFixed(7);
+  const value = xlmToStroops(amount);
+  if (value === 0n) throw new Error('Invalid XLM escrow amount');
+  return stroopsToXlm(value);
 }
 
 /**
@@ -159,6 +162,7 @@ export async function querySorobanTelemetry(
   const callRpc = async (id, method) => {
     const res = await fetchImpl(rpcUrl, {
       method: 'POST',
+      signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method }),
     });
@@ -201,192 +205,9 @@ export async function fundWithFriendbot(
   fetchImpl = globalThis.fetch,
 ) {
   const url = `${friendbotUrl}?addr=${encodeURIComponent(publicKey)}`;
-  const res = await fetchImpl(url);
+  const res = await fetchImpl(url, { signal: AbortSignal.timeout(35000) });
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Friendbot failed (${res.status}): ${text.slice(0, 200)}`);
+    throw new Error(`Friendbot could not fund a Testnet wallet (HTTP ${res.status}).`);
   }
   return res.json();
-}
-
-/**
- * Build, sign, and submit a complete live Stellar Testnet OrbitEscrow cycle:
- * 1) Fund ephemeral Client & Agent accounts via Friendbot
- * 2) Lock XLM in time-bound ClaimableBalance + SHA-256 ManageData commitment (TX #1)
- * 3) Verify deliverable SHA-256 + Claim ClaimableBalance + write receipt (TX #2)
- * 4) Query Soroban Testnet RPC telemetry & final balances
- */
-export async function executeLiveTestnetEscrow({
-  milestoneId = 'MS-01-AI-RESEARCH',
-  amountXlm = '50',
-  windowSeconds = 86400,
-  deliverablePayload,
-  horizonUrl = HORIZON_TESTNET_URL,
-  sorobanUrl = SOROBAN_TESTNET_URL,
-  onProgress = () => {},
-} = {}) {
-  const server = new Horizon.Server(horizonUrl);
-  const formattedAmount = formatXlmAmount(amountXlm);
-  const payloadText =
-    deliverablePayload ||
-    JSON.stringify(
-      {
-        milestoneId,
-        agentRole: 'Autonomous Code & Security Auditor',
-        acceptanceCriteria: 'All static invariants + zero leaked secrets verified',
-        timestamp: new Date().toISOString(),
-      },
-      null,
-      2,
-    );
-
-  onProgress('hashing', 'Computing SHA-256 deliverable commitment...');
-  const specSha256 = await sha256Hex(payloadText);
-  const hashBytes = hexToBytes(specSha256);
-
-  onProgress('keygen', 'Generating ephemeral Testnet Client & Agent keypairs...');
-  const clientKp = Keypair.random();
-  const agentKp = Keypair.random();
-
-  onProgress('friendbot', 'Funding Client & Agent accounts via Stellar Friendbot...');
-  await Promise.all([
-    fundWithFriendbot(clientKp.publicKey()),
-    fundWithFriendbot(agentKp.publicKey()),
-  ]);
-
-  const deadlineUnix = Math.floor(Date.now() / 1000) + Number(windowSeconds);
-  const { claimants, deadlineIso } = buildEscrowClaimants(
-    clientKp.publicKey(),
-    agentKp.publicKey(),
-    deadlineUnix,
-  );
-
-  onProgress('lock', 'Submitting TX #1: ManageData + Time-Bound ClaimableBalance...');
-  const clientAccount = await server.loadAccount(clientKp.publicKey());
-  const tx1Builder = new TransactionBuilder(clientAccount, {
-    fee: String(Number(BASE_FEE) * 3),
-    networkPassphrase: TESTNET_PASSPHRASE,
-  })
-    .addMemo(Memo.hash(hashBytes))
-    .addOperation(
-      Operation.manageData({
-        name: 'orbit_milestone_id',
-        value: milestoneId.slice(0, 64),
-      }),
-    )
-    .addOperation(
-      Operation.manageData({
-        name: 'orbit_spec_sha256',
-        value: specSha256,
-      }),
-    )
-    .addOperation(
-      Operation.createClaimableBalance({
-        asset: Asset.native(),
-        amount: formattedAmount,
-        claimants,
-      }),
-    )
-    .setTimeout(120)
-    .build();
-
-  tx1Builder.sign(clientKp);
-  const tx1Result = await server.submitTransaction(tx1Builder);
-
-  onProgress('locate_cb', 'Locating on-chain Claimable Balance ID...');
-  const cbQuery = await server
-    .claimableBalances()
-    .claimant(agentKp.publicKey())
-    .limit(5)
-    .call();
-  const cbRecord = cbQuery.records[0];
-  if (!cbRecord || !cbRecord.id) {
-    throw new Error('Could not locate created Claimable Balance on Horizon');
-  }
-  const claimableBalanceId = cbRecord.id;
-
-  onProgress('verify', 'Verifying deliverable SHA-256 against on-chain commitment...');
-  const verification = await verifyDeliverable(payloadText, specSha256);
-  if (!verification.valid) {
-    throw new Error('Deliverable SHA-256 verification failed');
-  }
-
-  onProgress('claim', 'Submitting TX #2: ClaimClaimableBalance + Settlement Receipt...');
-  const agentAccount = await server.loadAccount(agentKp.publicKey());
-  const tx2Builder = new TransactionBuilder(agentAccount, {
-    fee: String(Number(BASE_FEE) * 3),
-    networkPassphrase: TESTNET_PASSPHRASE,
-  })
-    .addMemo(Memo.text(`Orbit:${milestoneId.slice(0, 20)}`))
-    .addOperation(
-      Operation.claimClaimableBalance({
-        balanceId: claimableBalanceId,
-      }),
-    )
-    .addOperation(
-      Operation.manageData({
-        name: 'orbit_lock_tx',
-        value: tx1Result.hash,
-      }),
-    )
-    .addOperation(
-      Operation.manageData({
-        name: 'orbit_settled_sha256',
-        value: specSha256,
-      }),
-    )
-    .setTimeout(120)
-    .build();
-
-  tx2Builder.sign(agentKp);
-  const tx2Result = await server.submitTransaction(tx2Builder);
-
-  onProgress('telemetry', 'Querying Soroban Testnet RPC & final account balances...');
-  const [tx1Horizon, tx2Horizon, clientFinal, agentFinal, sorobanTelemetry] =
-    await Promise.all([
-      server.transactions().transaction(tx1Result.hash).call(),
-      server.transactions().transaction(tx2Result.hash).call(),
-      server.loadAccount(clientKp.publicKey()),
-      server.loadAccount(agentKp.publicKey()),
-      querySorobanTelemetry(sorobanUrl),
-    ]);
-
-  const getNativeBalance = (acct) =>
-    acct.balances.find((b) => b.asset_type === 'native')?.balance || '0';
-
-  return {
-    protocol: 'OrbitEscrow',
-    network: 'Stellar Testnet',
-    horizonUrl,
-    sorobanUrl,
-    nativeXlmSac: NATIVE_XLM_SAC,
-    milestone: {
-      milestoneId,
-      amountXlm: formattedAmount,
-      specSha256,
-      deliverablePayload: payloadText,
-      verification,
-    },
-    escrowWindow: {
-      deadlineUnix,
-      deadlineIso,
-      agentPredicate: `before_absolute_time(${deadlineUnix})`,
-      clientClawbackPredicate: `not(before_absolute_time(${deadlineUnix}))`,
-    },
-    accounts: {
-      clientPublicKey: clientKp.publicKey(),
-      clientExplorerUrl: `${STELLAR_EXPERT_ACCOUNT_BASE}/${clientKp.publicKey()}`,
-      clientFinalXlm: getNativeBalance(clientFinal),
-      agentPublicKey: agentKp.publicKey(),
-      agentExplorerUrl: `${STELLAR_EXPERT_ACCOUNT_BASE}/${agentKp.publicKey()}`,
-      agentFinalXlm: getNativeBalance(agentFinal),
-    },
-    claimableBalanceId,
-    transactions: {
-      lockTx: parseHorizonTransaction(tx1Horizon),
-      settleTx: parseHorizonTransaction(tx2Horizon),
-    },
-    sorobanTelemetry,
-    generatedAt: new Date().toISOString(),
-  };
 }

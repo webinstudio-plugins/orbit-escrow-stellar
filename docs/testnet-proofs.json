@@ -1,84 +1,401 @@
 {
   "protocol": "OrbitEscrow",
+  "version": "2.0.0",
   "network": "Stellar Testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
   "horizonUrl": "https://horizon-testnet.stellar.org",
   "sorobanUrl": "https://soroban-testnet.stellar.org",
+  "contractId": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
   "nativeXlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  "milestone": {
-    "milestoneId": "MS-01-ORBIT-AUDIT",
-    "amountXlm": "50.0000000",
-    "specSha256": "c6eb7d5b2ed22dd9aa952999c187652923dd8fd2d66f770ca62b9aaea201899a",
-    "deliverablePayload": "{\n  \"project\": \"OrbitEscrow\",\n  \"milestoneId\": \"MS-01-ORBIT-AUDIT\",\n  \"deliverable\": \"Autonomous Stellar Milestone Settlement Spec v1.0\",\n  \"network\": \"Stellar Testnet\",\n  \"nativeAssetContract\": \"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC\"\n}",
-    "verification": {
-      "valid": true,
-      "actualSha256": "c6eb7d5b2ed22dd9aa952999c187652923dd8fd2d66f770ca62b9aaea201899a",
-      "expectedSha256": "c6eb7d5b2ed22dd9aa952999c187652923dd8fd2d66f770ca62b9aaea201899a"
-    }
-  },
-  "escrowWindow": {
-    "deadlineUnix": 1797114318,
-    "deadlineIso": "2026-12-12T22:25:18.000Z",
-    "agentPredicate": "before_absolute_time(1797114318)",
-    "clientClawbackPredicate": "not(before_absolute_time(1797114318))"
-  },
+  "wasmHash": "ff3545ba5396ae8a130f0682d8cc34defda914ac44ead58616eacc50aad96092",
+  "wasmBytes": 24095,
+  "ledger": 6209541,
+  "contractUrl": "https://stellar.expert/explorer/testnet/contract/CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+  "saltHex": "2c0a17e20c64769fd73b09c833e644a9e7c932aba60252eae95d5cfd91484705",
   "accounts": {
-    "clientPublicKey": "GDQUK67KIRG2KKDIPNU7UPTSAE6IY34XOBO6MMT7TEQL73MSJ3B7O42X",
-    "clientExplorerUrl": "https://stellar.expert/explorer/testnet/account/GDQUK67KIRG2KKDIPNU7UPTSAE6IY34XOBO6MMT7TEQL73MSJ3B7O42X",
-    "clientFinalXlm": "9949.9999700",
-    "agentPublicKey": "GDJ5PKYX3QJHYSUDIOCGJNVNEUNAMW6HTUDMO37I5VFFEDQRAA62EKCD",
-    "agentExplorerUrl": "https://stellar.expert/explorer/testnet/account/GDJ5PKYX3QJHYSUDIOCGJNVNEUNAMW6HTUDMO37I5VFFEDQRAA62EKCD",
-    "agentFinalXlm": "10049.9999700"
+    "deployer": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+    "client": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+    "agent": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL"
   },
-  "claimableBalanceId": "000000001a2a2c5ce5621c51b5b2a70646e5f8d2b48fdca3be98e4b414c877f19e3387ae",
   "transactions": {
-    "lockTx": {
-      "hash": "5a1370ba506b23597b1687946a6872f586d8ad83978af5de0af0b2a36ce35920",
-      "ledger": 6200854,
-      "createdAt": "2026-12-11T22:25:21Z",
+    "upload": {
+      "hash": "3f681ffcec95686ec2a71b7484295d16ce2b4ded19da7e572393a749f81a66fa",
+      "ledger": 6209540,
+      "createdAt": "2026-12-12T10:29:12.000Z",
+      "sourceAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "49177045",
+      "feeBump": false,
       "successful": true,
-      "sourceAccount": "GDQUK67KIRG2KKDIPNU7UPTSAE6IY34XOBO6MMT7TEQL73MSJ3B7O42X",
-      "feeChargedStroops": "300",
-      "operationCount": 3,
-      "memoType": "hash",
-      "memo": "xut9Wy7SLdmqlSmZwYdlKSPdj9LWb3cMpiuarqIBiZo=",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/5a1370ba506b23597b1687946a6872f586d8ad83978af5de0af0b2a36ce35920"
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3f681ffcec95686ec2a71b7484295d16ce2b4ded19da7e572393a749f81a66fa",
+      "returnValue": "ff3545ba5396ae8a130f0682d8cc34defda914ac44ead58616eacc50aad96092",
+      "events": [],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/3f681ffcec95686ec2a71b7484295d16ce2b4ded19da7e572393a749f81a66fa"
     },
-    "settleTx": {
-      "hash": "68e191f1b56f42ecee398ac43ffe5a5c37ff5870dee2abdd14e52024e750910e",
-      "ledger": 6200855,
-      "createdAt": "2026-12-11T22:25:26Z",
+    "deploy": {
+      "hash": "6948575aaac4c4dd8f2eb57528a2d446021e3892ba9a00e8e5e0b27ece9621e7",
+      "ledger": 6209541,
+      "createdAt": "2026-12-12T10:29:17.000Z",
+      "sourceAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "49552",
+      "feeBump": false,
       "successful": true,
-      "sourceAccount": "GDJ5PKYX3QJHYSUDIOCGJNVNEUNAMW6HTUDMO37I5VFFEDQRAA62EKCD",
-      "feeChargedStroops": "300",
-      "operationCount": 3,
-      "memoType": "text",
-      "memo": "Orbit:MS-01-ORBIT-AUDIT",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/68e191f1b56f42ecee398ac43ffe5a5c37ff5870dee2abdd14e52024e750910e"
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/6948575aaac4c4dd8f2eb57528a2d446021e3892ba9a00e8e5e0b27ece9621e7",
+      "returnValue": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+      "events": [],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/6948575aaac4c4dd8f2eb57528a2d446021e3892ba9a00e8e5e0b27ece9621e7"
+    },
+    "create": {
+      "hash": "0d10e7a26224db79e0dc5014b898126a646cc9985272af8653b1e43368c54cbd",
+      "ledger": 6209542,
+      "createdAt": "2026-12-12T10:29:22.000Z",
+      "sourceAccount": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "585701065",
+      "feeBump": true,
+      "successful": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/0d10e7a26224db79e0dc5014b898126a646cc9985272af8653b1e43368c54cbd",
+      "returnValue": "1",
+      "events": [
+        {
+          "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "topics": [
+            "transfer",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+            "native"
+          ],
+          "data": "500000000",
+          "xdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADDBlh5UwYuXBb7A6lpcwI1CXBNmB/Kpq7FcpbnAQvTFwAAABIAAAABIzWtHOdv1F/ntB6YyrZfs8livD6AAnEPB6hRkTMabr0AAAAOAAAABm5hdGl2ZQAAAAAACgAAAAAAAAAAAAAAAB3NZQA="
+        },
+        {
+          "contractId": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+          "topics": [
+            "orbit",
+            "created"
+          ],
+          "data": [
+            "1",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+            "500000000",
+            "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+            "1797074957"
+          ],
+          "xdr": "AAAAAAAAAAEjNa0c52/UX+e0HpjKtl+zyWK8PoACcQ8HqFGRMxpuvQAAAAEAAAAAAAAAAgAAAA8AAAAFb3JiaXQAAAAAAAAPAAAAB2NyZWF0ZWQAAAAAEAAAAAEAAAAGAAAABQAAAAAAAAABAAAAEgAAAAAAAAAAwwZYeVMGLlwW+wOpaXMCNQlwTZgfyqauxXKW5wEL0xcAAAASAAAAAAAAAACkMln3qtxiWiqC9m3Vg198qEv+e13/JVQoDSCNB2RYTQAAAAoAAAAAAAAAAAAAAAAdzWUAAAAADQAAACB/JsqYxBasBjetUwEeSsyHnXqy2CgibrVPPvmasndmNgAAAAUAAAAAax0wDQ=="
+        }
+      ],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/0d10e7a26224db79e0dc5014b898126a646cc9985272af8653b1e43368c54cbd"
+    },
+    "release": {
+      "hash": "270c656be45028e3a1ec7314bca742ea5394183a4cc89fe44bf9ce44cb7684cb",
+      "ledger": 6209543,
+      "createdAt": "2026-12-12T10:29:27.000Z",
+      "sourceAccount": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "24679",
+      "feeBump": true,
+      "successful": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/270c656be45028e3a1ec7314bca742ea5394183a4cc89fe44bf9ce44cb7684cb",
+      "returnValue": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+      "events": [
+        {
+          "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "topics": [
+            "transfer",
+            "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+            "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+            "native"
+          ],
+          "data": "500000000",
+          "xdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAASM1rRznb9Rf57QemMq2X7PJYrw+gAJxDweoUZEzGm69AAAAEgAAAAAAAAAApDJZ96rcYloqgvZt1YNffKhL/ntd/yVUKA0gjQdkWE0AAAAOAAAABm5hdGl2ZQAAAAAACgAAAAAAAAAAAAAAAB3NZQA="
+        },
+        {
+          "contractId": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+          "topics": [
+            "orbit",
+            "released"
+          ],
+          "data": [
+            "1",
+            "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+            "500000000",
+            "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636"
+          ],
+          "xdr": "AAAAAAAAAAEjNa0c52/UX+e0HpjKtl+zyWK8PoACcQ8HqFGRMxpuvQAAAAEAAAAAAAAAAgAAAA8AAAAFb3JiaXQAAAAAAAAPAAAACHJlbGVhc2VkAAAAEAAAAAEAAAAEAAAABQAAAAAAAAABAAAAEgAAAAAAAAAApDJZ96rcYloqgvZt1YNffKhL/ntd/yVUKA0gjQdkWE0AAAAKAAAAAAAAAAAAAAAAHc1lAAAAAA0AAAAgfybKmMQWrAY3rVMBHkrMh516stgoIm61Tz75mrJ3ZjY="
+        }
+      ],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/270c656be45028e3a1ec7314bca742ea5394183a4cc89fe44bf9ce44cb7684cb"
+    },
+    "createExpired": {
+      "hash": "adbeb86cf11fb5d91ad47665c6af75b8ff8f719b30f8a889b63017009aad7a22",
+      "ledger": 6209544,
+      "createdAt": "2026-12-12T10:29:32.000Z",
+      "sourceAccount": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "1899256",
+      "feeBump": true,
+      "successful": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/adbeb86cf11fb5d91ad47665c6af75b8ff8f719b30f8a889b63017009aad7a22",
+      "returnValue": "2",
+      "events": [
+        {
+          "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "topics": [
+            "transfer",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+            "native"
+          ],
+          "data": "150000000",
+          "xdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADDBlh5UwYuXBb7A6lpcwI1CXBNmB/Kpq7FcpbnAQvTFwAAABIAAAABIzWtHOdv1F/ntB6YyrZfs8livD6AAnEPB6hRkTMabr0AAAAOAAAABm5hdGl2ZQAAAAAACgAAAAAAAAAAAAAAAAjw0YA="
+        },
+        {
+          "contractId": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+          "topics": [
+            "orbit",
+            "created"
+          ],
+          "data": [
+            "2",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+            "150000000",
+            "2d28950caef3103b8d6b2ec68e09685faa4c318d93b3847a44d24ccdcb0f2554",
+            "1797071379"
+          ],
+          "xdr": "AAAAAAAAAAEjNa0c52/UX+e0HpjKtl+zyWK8PoACcQ8HqFGRMxpuvQAAAAEAAAAAAAAAAgAAAA8AAAAFb3JiaXQAAAAAAAAPAAAAB2NyZWF0ZWQAAAAAEAAAAAEAAAAGAAAABQAAAAAAAAACAAAAEgAAAAAAAAAAwwZYeVMGLlwW+wOpaXMCNQlwTZgfyqauxXKW5wEL0xcAAAASAAAAAAAAAACkMln3qtxiWiqC9m3Vg198qEv+e13/JVQoDSCNB2RYTQAAAAoAAAAAAAAAAAAAAAAI8NGAAAAADQAAACAtKJUMrvMQO41rLsaOCWhfqkwxjZOzhHpE0kzNyw8lVAAAAAUAAAAAax0iEw=="
+        }
+      ],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/adbeb86cf11fb5d91ad47665c6af75b8ff8f719b30f8a889b63017009aad7a22"
+    },
+    "reclaim": {
+      "hash": "f7ec3c0cdf9c2b4b428917cf99af467ae35532bc9e1a200a47c257b823a2fd4d",
+      "ledger": 6209547,
+      "createdAt": "2026-12-12T10:29:47.000Z",
+      "sourceAccount": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+      "feeAccount": "GDWD6B6I6ZYGQ6ORPR77Q6XW7PLEJROHLYO7DVWHMB6S3ZORT24F3GQX",
+      "feeChargedStroops": "36084",
+      "feeBump": true,
+      "successful": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f7ec3c0cdf9c2b4b428917cf99af467ae35532bc9e1a200a47c257b823a2fd4d",
+      "returnValue": "150000000",
+      "events": [
+        {
+          "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "topics": [
+            "transfer",
+            "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "native"
+          ],
+          "data": "150000000",
+          "xdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAASM1rRznb9Rf57QemMq2X7PJYrw+gAJxDweoUZEzGm69AAAAEgAAAAAAAAAAwwZYeVMGLlwW+wOpaXMCNQlwTZgfyqauxXKW5wEL0xcAAAAOAAAABm5hdGl2ZQAAAAAACgAAAAAAAAAAAAAAAAjw0YA="
+        },
+        {
+          "contractId": "CARTLLI445X5IX7HWQPJRSVWL6Z4SYV4H2AAE4IPA6UFDEJTDJXL3XSL",
+          "topics": [
+            "orbit",
+            "reclaimed"
+          ],
+          "data": [
+            "2",
+            "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+            "150000000"
+          ],
+          "xdr": "AAAAAAAAAAEjNa0c52/UX+e0HpjKtl+zyWK8PoACcQ8HqFGRMxpuvQAAAAEAAAAAAAAAAgAAAA8AAAAFb3JiaXQAAAAAAAAPAAAACXJlY2xhaW1lZAAAAAAAABAAAAABAAAAAwAAAAUAAAAAAAAAAgAAABIAAAAAAAAAAMMGWHlTBi5cFvsDqWlzAjUJcE2YH8qmrsVylucBC9MXAAAACgAAAAAAAAAAAAAAAAjw0YA="
+        }
+      ],
+      "horizonUrl": "https://horizon-testnet.stellar.org/transactions/f7ec3c0cdf9c2b4b428917cf99af467ae35532bc9e1a200a47c257b823a2fd4d"
     }
   },
-  "sorobanTelemetry": {
+  "milestone": {
+    "amountXlm": "50.0000000",
+    "title": "December invoice reconciliation",
+    "sha256": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+    "deadline": 1797074957,
+    "deliverable": "{\n  \"milestone\": \"ORBIT-001\",\n  \"title\": \"December invoice reconciliation\",\n  \"currency\": \"XLM\",\n  \"invoices\": [\n    {\n      \"id\": \"INV-041\",\n      \"paidStroops\": \"320000000\"\n    },\n    {\n      \"id\": \"INV-042\",\n      \"paidStroops\": \"180000000\"\n    }\n  ],\n  \"totalPaidStroops\": \"500000000\",\n  \"outstandingStroops\": \"0\"\n}",
+    "preview": {
+      "ledger": 6209541,
+      "value": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636"
+    }
+  },
+  "tamper": {
+    "method": "simulateTransaction",
+    "submitted": false,
+    "ledger": 6209542,
+    "error": "OrbitError::HashMismatch",
+    "code": 8,
+    "diagnostic": "HostError: Error(Contract, #8)",
+    "mutation": "Appended one ASCII space",
+    "tamperedSha256": "cae02b8bd29b5cd1a355f18748e60451ebd59b8a6baf26433cbd43c3358d8eb1",
+    "before": {
+      "ledger": 6209542,
+      "value": {
+        "agent": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+        "amount": "500000000",
+        "client": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+        "created_at": "1797071362",
+        "deadline": "1797074957",
+        "deliverable_hash": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+        "id": "1",
+        "settled_at": "0",
+        "status": "Open",
+        "title": "December invoice reconciliation",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      }
+    },
+    "after": {
+      "ledger": 6209542,
+      "value": {
+        "agent": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+        "amount": "500000000",
+        "client": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+        "created_at": "1797071362",
+        "deadline": "1797074957",
+        "deliverable_hash": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+        "id": "1",
+        "settled_at": "0",
+        "status": "Open",
+        "title": "December invoice reconciliation",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      }
+    }
+  },
+  "release": {
+    "account": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+    "before": {
+      "ledger": 6209542,
+      "stroops": "100000000000",
+      "xlm": "10000.0000000"
+    },
+    "after": {
+      "ledger": 6209543,
+      "stroops": "100500000000",
+      "xlm": "10050.0000000"
+    },
+    "deltaStroops": "500000000",
+    "deltaXlm": "50.0000000",
+    "horizonXlm": "10050.0000000"
+  },
+  "refund": {
+    "account": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+    "before": {
+      "ledger": 6209546,
+      "stroops": "99350000000",
+      "xlm": "9935.0000000"
+    },
+    "after": {
+      "ledger": 6209547,
+      "stroops": "99500000000",
+      "xlm": "9950.0000000"
+    },
+    "deltaStroops": "150000000",
+    "deltaXlm": "15.0000000",
+    "horizonXlm": "9950.0000000"
+  },
+  "expiry": {
+    "amountXlm": "15.0000000",
+    "title": "Follow-up audit",
+    "sha256": "2d28950caef3103b8d6b2ec68e09685faa4c318d93b3847a44d24ccdcb0f2554",
+    "deadline": 1797071379,
+    "deliverable": "{\"milestone\":\"ORBIT-002\",\"title\":\"Follow-up audit\"}",
+    "baseLedger": 6209543,
+    "baseCloseTime": "1797071367",
+    "eligible": {
+      "sequence": 6209546,
+      "closeTime": "1797071382"
+    }
+  },
+  "vault": {
+    "locked": {
+      "ledger": 6209542,
+      "stroops": "500000000",
+      "xlm": "50.0000000"
+    },
+    "stillLocked": {
+      "ledger": 6209542,
+      "stroops": "500000000",
+      "xlm": "50.0000000"
+    },
+    "refundLocked": {
+      "ledger": 6209544,
+      "stroops": "150000000",
+      "xlm": "15.0000000"
+    },
+    "final": {
+      "ledger": 6209547,
+      "stroops": "0",
+      "xlm": "0.0000000"
+    }
+  },
+  "stats": {
+    "ledger": 6209547,
+    "value": {
+      "total_created": "2",
+      "total_locked_stroops": "0",
+      "total_reclaimed_stroops": "150000000",
+      "total_released_stroops": "500000000"
+    }
+  },
+  "escrows": {
+    "1": {
+      "ledger": 6209547,
+      "value": {
+        "agent": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+        "amount": "500000000",
+        "client": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+        "created_at": "1797071362",
+        "deadline": "1797074957",
+        "deliverable_hash": "7f26ca98c416ac0637ad53011e4acc879d7ab2d828226eb54f3ef99ab2776636",
+        "id": "1",
+        "settled_at": "1797071367",
+        "status": "Released",
+        "title": "December invoice reconciliation",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      }
+    },
+    "2": {
+      "ledger": 6209547,
+      "value": {
+        "agent": "GCSDEWPXVLOGEWRKQL3G3VMDL56KQS76PNO76JKUFAGSBDIHMRME2MVL",
+        "amount": "150000000",
+        "client": "GDBQMWDZKMDC4XAW7MB2S2LTAI2QS4CNTAP4VJVOYVZJNZYBBPJRPKCB",
+        "created_at": "1797071372",
+        "deadline": "1797071379",
+        "deliverable_hash": "2d28950caef3103b8d6b2ec68e09685faa4c318d93b3847a44d24ccdcb0f2554",
+        "id": "2",
+        "settled_at": "1797071387",
+        "status": "Reclaimed",
+        "title": "Follow-up audit",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      }
+    }
+  },
+  "telemetry": {
     "rpcUrl": "https://soroban-testnet.stellar.org",
     "nativeXlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
     "health": {
       "status": "healthy",
-      "latestLedger": 6200855,
-      "latestLedgerCloseTime": "1797027926",
-      "oldestLedger": 6079896,
-      "oldestLedgerCloseTime": "1796423128",
+      "latestLedger": 6209547,
+      "latestLedgerCloseTime": "1797071387",
+      "oldestLedger": 6088588,
+      "oldestLedgerCloseTime": "1796466588",
       "ledgerRetentionWindow": 120960
     },
     "latestLedger": {
-      "id": "e63bfe9c6351bdcfcbdcca807d00a9f2fdf24549b3dbb1e14d35133bbfa91b32",
+      "id": "0a4b8db4037a30be254182df3fe5abc8229034becd38c6240db2f9ed5bd8cc9d",
       "protocolVersion": 30,
-      "sequence": 6200855,
-      "closeTime": "1797027926"
+      "sequence": 6209547,
+      "closeTime": "1797071387"
     },
     "network": {
       "friendbotUrl": "https://friendbot.stellar.org/",
       "passphrase": "Test SDF Network ; September 2015",
       "protocolVersion": 30
     },
-    "queriedAt": "2026-12-11T22:25:27.238Z"
+    "queriedAt": "2026-12-12T10:29:50.237Z"
   },
-  "generatedAt": "2026-12-11T22:25:27.370Z"
+  "generatedAt": "2026-12-12T10:29:51.555Z"
 }
